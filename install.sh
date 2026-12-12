@@ -116,6 +116,26 @@ as_builder() {
         "$@"
 }
 
+# apt-get, but waits while something else is using it: a new server installs updates by itself right after its first
+# boot. Nothing has been changed yet when apt reports a lock, so trying again is safe.
+apt_get() {
+    local errors waited=0 code
+    errors=$(mktemp)
+    while true; do
+        code=0
+        apt-get -o DPkg::Lock::Timeout=60 "$@" 2>"$errors" || code=$?
+        if [ "$code" -ne 0 ] && [ "$waited" -lt 1200 ] && grep -qE "Could not get lock|Unable to (acquire|lock)" "$errors"; then
+            [ "$waited" -gt 0 ] || info "The server is busy installing updates by itself. Waiting for it to finish (up to 20 minutes)…"
+            sleep 5
+            waited=$((waited + 5))
+            continue
+        fi
+        cat "$errors" >&2
+        rm -f "$errors"
+        return "$code"
+    done
+}
+
 # Runs a build step; its output goes to the build log, and on failure the end of it is shown.
 build_step() {
     local name="$1"; shift
@@ -176,6 +196,10 @@ if [ -n "$SOURCE_DIR" ]; then
     warn "Development install from $SOURCE_DIR (only read, never written)"
 fi
 
+# Programs started as another user inherit the current folder. Started from /root, which the build user may not read,
+# dotnet stops without saying why.
+cd /
+
 if [ -L "$ROOT/current" ]; then
     ok "Terrarium is installed already ($(basename "$(readlink -f "$ROOT/current")")). It will be rebuilt; users and settings are kept."
 else
@@ -193,13 +217,13 @@ fi
 
 step "Installing system packages"
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
+apt_get update -qq
 if [ "$SKIP_UPGRADE" -eq 0 ]; then
     info "Updating the system (can take a few minutes)…"
-    apt-get -y -qq -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade >/dev/null
+    apt_get -y -qq -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade >/dev/null
 fi
 # clang and zlib: the agent is compiled to native code. xz-utils: the Node.js download.
-apt-get install -y -qq --no-install-recommends \
+apt_get install -y -qq --no-install-recommends \
     nginx git sqlite3 ufw unattended-upgrades openssl curl ca-certificates rsync \
     clang zlib1g-dev xz-utils >/dev/null
 ok "nginx $(nginx -v 2>&1 | sed 's/.*\///'), git $(git --version | awk '{print $3}')"
