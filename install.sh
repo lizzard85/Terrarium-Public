@@ -5,7 +5,7 @@
 #
 # What it does:
 #   1. Checks the OS and that the server is fresh.
-#   2. Updates the system and installs nginx, git, sqlite3, ufw and unattended-upgrades.
+#   2. Updates the system and installs nginx, git, sqlite3, ufw, nftables and unattended-upgrades.
 #   3. Firewall: only SSH, 80 and 443.
 #   4. Creates the users and folders.
 #   5. Gives Terrarium read access to its source (a deploy key, with a guide), then fetches and builds the
@@ -40,9 +40,6 @@ GITHUB_HOST_KEY="github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6
 
 # The public half of the key Terrarium's releases are signed with. Only tags signed with it are built.
 RELEASE_KEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBG9lFDkw+9QQZlZriw4c+3myTSGPcUK2PIVhGkcrcSX"
-
-DOTNET_CHANNEL="11.0"
-NODE_MAJOR="24"
 
 ROOT=/opt/terrarium
 TOOLS=$ROOT/tools
@@ -105,14 +102,16 @@ remove_owned_dir() {
     rm -rf --one-file-system -- "$target"
 }
 
+# DOTNET_TieredPGO=0: the compiler and MSBuild run for a short time, and measuring themselves to get faster later only
+# slows them down (the agent compiles in half the time). It changes how the build tools run, not what they make.
 as_builder() {
     runuser -u terrarium-build -- env -i \
         HOME="$BUILD_HOME" \
         PATH="$TOOLS/dotnet:$TOOLS/node/bin:/usr/local/bin:/usr/bin:/bin" \
         DOTNET_ROOT="$TOOLS/dotnet" \
         DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
+        DOTNET_TieredPGO=0 \
         NUGET_PACKAGES="$BUILD_HOME/nuget" \
-        npm_config_cache="$BUILD_HOME/npm" npm_config_update_notifier=false npm_config_fund=false npm_config_audit=false \
         "$@"
 }
 
@@ -136,9 +135,41 @@ apt_get() {
     done
 }
 
-# Runs a build step; its output goes to the build log, and on failure the end of it is shown.
+# The web interface is built with npm packages from many people, so it is shut in: it can write its own
+# folder, what it makes and npm's downloads, and nothing it starts lives on. The source of the web app and the agent,
+# which root runs later, is out of its reach. No package may run a script when it is installed; none of them needs to.
+as_web_builder() {
+    systemctl stop terrarium-build-web.service 2>/dev/null || true # left by an update that was stopped
+    systemd-run --quiet --wait --pipe --collect --expand-environment=no --service-type=exec --unit=terrarium-build-web \
+        --uid=terrarium-build --gid=terrarium-build --working-directory="$WORK/web" \
+        --property=RuntimeMaxSec=20min --property=CPUWeight=20 --property=IOWeight=20 --property=OOMScoreAdjust=500 \
+        --property=ProtectSystem=strict --property="ReadWritePaths=$WORK/web $WWWROOT $BUILD_HOME/npm" \
+        --property=ProtectHome=yes --property=PrivateTmp=yes --property=PrivateDevices=yes --property=PrivateIPC=yes \
+        --property=ProtectKernelTunables=yes --property=ProtectKernelModules=yes --property=ProtectControlGroups=yes \
+        --property=NoNewPrivileges=yes --property=RestrictSUIDSGID=yes --property=CapabilityBoundingSet= \
+        -- /usr/bin/env -i HOME="$BUILD_HOME/npm" PATH="$TOOLS/node/bin:/usr/bin:/bin" \
+        npm_config_cache="$BUILD_HOME/npm" npm_config_update_notifier=false npm_config_fund=false npm_config_audit=false \
+        "$@"
+}
+
+# The folder goes into the web app's project, so there may only be files for a browser in it: no code, and no links.
+web_interface_is_clean() {
+    local odd
+    odd=$(find "$WWWROOT" ! -type d ! \( -type f -regextype posix-extended -regex '.*\.(html|js|css|svg|png|ico|woff2?)' \) -print -quit)
+    [ -z "$odd" ] || { echo "Unexpected file in the web interface: $odd"; return 1; }
+    [ -f "$WWWROOT/index.html" ] || { echo "The web interface has no index.html."; return 1; }
+}
+
+end_build_processes() { pkill -KILL -u terrarium-build 2>/dev/null || true; }
+
+# 75 → "1:15"
+minutes() { printf '%d:%02d' $(($1 / 60)) $(($1 % 60)); }
+
+# Runs a build step; its output goes to the build log, and on failure the end of it is shown. Says how long it took,
+# so a slow server shows where the time goes.
 build_step() {
     local name="$1"; shift
+    local started=$SECONDS
     info "$name…"
     echo "=== $name $(date -Is)" >>"$BUILD_LOG"
     if ! "$@" >>"$BUILD_LOG" 2>&1; then
@@ -146,6 +177,7 @@ build_step() {
         tail -n 25 "$BUILD_LOG" | sed 's/^/    /'
         fail "Building the $name failed. The lines above say why; everything is in $BUILD_LOG. Nothing was changed on the running Terrarium."
     fi
+    echo "  ${DIM}$name: $(minutes $((SECONDS - started)))${RESET}"
 }
 
 git_ssh() {
@@ -176,6 +208,9 @@ wait_healthy() {
 [ "$(id -u)" -eq 0 ] || { echo "Run this as root: sudo bash $0" >&2; exit 1; }
 
 mkdir -p "$(dirname "$LOG")"
+# The setup code is shown at the end, so only root may read the log. Also a log made by an older version.
+touch "$LOG"
+chmod 0600 "$LOG"
 exec > >(tee -a "$LOG") 2>&1
 trap 'fail "Unexpected error on line $LINENO (exit code $?)."' ERR
 echo "=== Terrarium install $(date -Is) ===" >>"$LOG"
@@ -217,15 +252,21 @@ fi
 
 step "Installing system packages"
 export DEBIAN_FRONTEND=noninteractive
-apt_get update -qq
-if [ "$SKIP_UPGRADE" -eq 0 ]; then
-    info "Updating the system (can take a few minutes)…"
-    apt_get -y -qq -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade >/dev/null
-fi
 # clang and zlib: the agent is compiled to native code. xz-utils: the Node.js download.
-apt_get install -y -qq --no-install-recommends \
-    nginx git sqlite3 ufw unattended-upgrades openssl curl ca-certificates rsync \
-    clang zlib1g-dev xz-utils >/dev/null
+# nftables: the agent closes the projects' ports to each other with it.
+PACKAGES=(nginx git sqlite3 python3 ufw nftables unattended-upgrades openssl curl ca-certificates rsync clang zlib1g-dev xz-utils)
+# An update with every package there already leaves apt alone: refreshing its lists takes a while on a small server,
+# and unattended-upgrades keeps the packages up to date every day anyway.
+if [ "$UPDATE" -eq 1 ] && [ "$(dpkg-query -W -f='${db:Status-Abbrev}\n' "${PACKAGES[@]}" 2>/dev/null | grep -c '^ii')" -eq "${#PACKAGES[@]}" ]; then
+    ok "All packages are installed"
+else
+    apt_get update -qq
+    if [ "$SKIP_UPGRADE" -eq 0 ]; then
+        info "Updating the system (can take a few minutes)…"
+        apt_get -y -qq -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade >/dev/null
+    fi
+    apt_get install -y -qq --no-install-recommends "${PACKAGES[@]}" >/dev/null
+fi
 ok "nginx $(nginx -v 2>&1 | sed 's/.*\///'), git $(git --version | awk '{print $3}')"
 
 # Security updates install themselves.
@@ -265,36 +306,7 @@ install -d -m 0700 -o terrarium-build -g terrarium-build "$BUILD_HOME"
 ok "Users terrarium and terrarium-build, folders under $ROOT"
 
 # ---------------------------------------------------------------------------------------------------------------
-# 5a. Build tools, kept under /opt/terrarium/tools so the system's own packages are not touched
-
-step "Build tools"
-if ! "$TOOLS/dotnet/dotnet" --list-sdks 2>/dev/null | grep -q "^${DOTNET_CHANNEL%%.*}\."; then
-    info "Installing the .NET $DOTNET_CHANNEL SDK…"
-    curl -fsSL https://dot.net/v1/dotnet-install.sh -o "$BUILD_HOME/dotnet-install.sh"
-    bash "$BUILD_HOME/dotnet-install.sh" --channel "$DOTNET_CHANNEL" --install-dir "$TOOLS/dotnet" >/dev/null
-    rm -f "$BUILD_HOME/dotnet-install.sh"
-fi
-ok ".NET SDK $("$TOOLS/dotnet/dotnet" --version)"
-
-if ! "$TOOLS/node/bin/node" --version 2>/dev/null | grep -q "^v$NODE_MAJOR\."; then
-    info "Installing Node.js $NODE_MAJOR…"
-    base="https://nodejs.org/dist/latest-v$NODE_MAJOR.x"
-    sums=$(curl -fsSL "$base/SHASUMS256.txt")
-    file=$(echo "$sums" | awk '/linux-x64\.tar\.xz$/{print $2; exit}')
-    [ -n "$file" ] || fail "Could not find the Node.js $NODE_MAJOR download."
-    curl -fsSL "$base/$file" -o "$BUILD_HOME/$file"
-    # The download must match the checksum Node.js publishes.
-    (cd "$BUILD_HOME" && echo "$sums" | grep " $file\$" | sha256sum -c --status) || fail "The Node.js download does not match its checksum."
-    dir="$TOOLS/${file%.tar.xz}"
-    mkdir -p "$dir"
-    tar -xJf "$BUILD_HOME/$file" -C "$dir" --strip-components=1 --no-same-owner
-    rm -f "$BUILD_HOME/$file"
-    ln -sfn "$dir" "$TOOLS/node"
-fi
-ok "Node.js $("$TOOLS/node/bin/node" --version)"
-
-# ---------------------------------------------------------------------------------------------------------------
-# 5b. Source
+# 5a. Source
 
 rm_work() { [ -d "$WORK" ] && remove_owned_dir "$WORK"; return 0; }
 
@@ -394,25 +406,60 @@ else
 fi
 
 # ---------------------------------------------------------------------------------------------------------------
+# 5b. Build tools, kept under /opt/terrarium/tools so the system's own packages are not touched. The script that gets
+# them also runs every night. It is taken from the verified commit, not from the build user's folder.
+
+step "Build tools"
+DOWNLOADS=$(mktemp -d /root/terrarium-download.XXXXXX)
+if [ -n "$SOURCE_DIR" ]; then
+    cp "$SOURCE_DIR/install/systemd/update-tools.py" "$DOWNLOADS/"
+else
+    git -C "$REPO_DIR" show "$COMMIT:install/systemd/update-tools.py" >"$DOWNLOADS/update-tools.py"
+fi
+/usr/bin/python3 -I "$DOWNLOADS/update-tools.py" || fail "The build tools could not be installed. The lines above say why."
+rm -rf -- "$DOWNLOADS"
+ok ".NET SDK $(cd / && "$TOOLS/dotnet/dotnet" --version)"
+ok "Node.js $("$TOOLS/node/bin/node" --version)"
+
+# ---------------------------------------------------------------------------------------------------------------
 # 5c. Build, as the unprivileged build user
 
 step "Building Terrarium (a few minutes)"
 OUT="$WORK/out"
+WWWROOT="$WORK/src/Terrarium.Web/wwwroot"
+BUILD_ARGS=(-c Release -r linux-x64 -v q --nologo "-p:SourceRevisionId=$COMMIT" "${VERSION_ARGS[@]}")
 : >"$BUILD_LOG"
-build_step "web interface" as_builder bash -c "cd '$WORK/web' && npm ci && npm run build"
-build_step "agent" as_builder dotnet publish "$WORK/src/Terrarium.Agent" -c Release -r linux-x64 -o "$OUT/agent" -v q --nologo \
-    "-p:SourceRevisionId=$COMMIT" "${VERSION_ARGS[@]}"
-build_step "web app" as_builder dotnet publish "$WORK/src/Terrarium.Web" -c Release -r linux-x64 --self-contained -o "$OUT/web" -v q --nologo \
-    "-p:SourceRevisionId=$COMMIT" "${VERSION_ARGS[@]}"
+build_started=$SECONDS
+# The web interface goes into the web app, so it is built first.
+end_build_processes
+install -d -m 0755 -o terrarium-build -g terrarium-build "$WWWROOT" "$BUILD_HOME/npm"
+build_step "web interface" as_web_builder bash -c "npm ci --ignore-scripts && npm run build"
+build_step "check of the web interface" web_interface_is_clean
+# Both programs are compiled first, while the compiler is warmed up. Then the build servers stop and the native code
+# of the agent is made: that needs most memory (over 1 GB), and the servers would keep another 0.5 to 1 GB.
+# Everything is built in this run's fresh folder, from the verified source only.
+build_step "agent" as_builder dotnet build "$WORK/src/Terrarium.Agent" "${BUILD_ARGS[@]}"
+build_step "web app" as_builder dotnet build "$WORK/src/Terrarium.Web" "${BUILD_ARGS[@]}" --self-contained
+as_builder dotnet build-server shutdown >>"$BUILD_LOG" 2>&1 || true
+build_step "web app files" as_builder dotnet publish "$WORK/src/Terrarium.Web" "${BUILD_ARGS[@]}" --self-contained \
+    --no-build --disable-build-servers -m:1 -o "$OUT/web"
+build_step "agent native code" as_builder dotnet publish "$WORK/src/Terrarium.Agent" "${BUILD_ARGS[@]}" \
+    --no-build --disable-build-servers -m:1 -o "$OUT/agent"
 [ -x "$OUT/agent/terrarium-agent" ] && [ -x "$OUT/web/terrarium-web" ] || fail "The build did not produce the programs."
-ok "Built"
+ok "Built in $(minutes $((SECONDS - build_started)))"
 
 # The release is owned by root and read-only for everyone else: the web app can never change its own code.
 RELEASE="$RELEASES/$RELEASE_NAME"
 install -d -m 0755 -o root -g root "$RELEASE"
+end_build_processes # nothing may change the programs while they are copied
 cp -a "$OUT/agent" "$OUT/web" "$RELEASE/"
-install -d -m 0755 "$RELEASE/install"
-cp -a "$WORK/install/systemd" "$WORK/install/install.sh" "$RELEASE/install/"
+# What root runs as it is, the units and the next install script, never goes through the build user's folder.
+if [ -n "$SOURCE_DIR" ]; then
+    install -d -m 0755 "$RELEASE/install"
+    cp -r "$SOURCE_DIR/install/systemd" "$SOURCE_DIR/install/install.sh" "$RELEASE/install/"
+else
+    git -C "$REPO_DIR" archive "$COMMIT" install/systemd install/install.sh | tar -x -C "$RELEASE" --no-same-owner
+fi
 chown -R root:root "$RELEASE"
 chmod -R go-w "$RELEASE"
 printf '%s\n%s\n' "${REF:-dev}" "$COMMIT" >"$RELEASE/RELEASE"
@@ -427,9 +474,13 @@ PREVIOUS=$(readlink -f "$ROOT/current" 2>/dev/null || true)
 ln -sfn "$RELEASE" "$ROOT/current.new" && mv -Tf "$ROOT/current.new" "$ROOT/current"
 
 install -m 0644 "$RELEASE"/install/systemd/terrarium-* /etc/systemd/system/
+# "sudo terrarium", for what has to work without the browser. Never over a program someone else put there.
+if [ -L /usr/local/bin/terrarium ] || [ ! -e /usr/local/bin/terrarium ]; then
+    ln -sfn "$ROOT/current/install/systemd/terrarium.sh" /usr/local/bin/terrarium
+fi
 systemctl daemon-reload
 systemctl enable --now terrarium-agent.socket >/dev/null 2>&1
-systemctl enable terrarium-web.service >/dev/null 2>&1
+systemctl enable terrarium-web.socket terrarium-web.service >/dev/null 2>&1
 start_services
 
 if ! wait_healthy; then
@@ -439,6 +490,10 @@ if ! wait_healthy; then
         ln -sfn "$PREVIOUS" "$ROOT/current.new" && mv -Tf "$ROOT/current.new" "$ROOT/current"
         if [ -d "$PREVIOUS/install/systemd" ]; then
             install -m 0644 "$PREVIOUS"/install/systemd/terrarium-* /etc/systemd/system/
+            if [ ! -f "$PREVIOUS/install/systemd/terrarium-web.socket" ]; then
+                systemctl disable --now terrarium-web.socket >/dev/null 2>&1 || true
+                rm -f /etc/systemd/system/terrarium-web.socket
+            fi
             systemctl daemon-reload
         fi
         start_services
@@ -492,7 +547,7 @@ version=$(head -1 "$RELEASE/RELEASE")
 
 echo
 if [ "$UPDATE" -eq 1 ]; then
-    echo "${GREEN}${BOLD}Terrarium is updated to $version${RESET} ${DIM}(${COMMIT:0:7})${RESET}"
+    echo "${GREEN}${BOLD}Terrarium is updated to $version${RESET} ${DIM}(${COMMIT:0:7}, in $(minutes "$SECONDS"))${RESET}"
     exit 0
 fi
 echo "${GREEN}${BOLD}Terrarium is installed${RESET} ${DIM}($version, ${COMMIT:0:7})${RESET}"

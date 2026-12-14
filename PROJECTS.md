@@ -1,0 +1,350 @@
+# Making a project ready for Terrarium
+
+What a project needs, and what it can do to work well. Written for developers and for coding agents, who start in
+[AGENTS.md](AGENTS.md).
+
+A program that does its work and ends, such as a nightly import, is a **job**. It has no port and no address: skip to
+[Jobs](#jobs), which has all its rules in one place.
+
+## Kinds of project
+
+Recognised from the files, in the repository itself or in a folder of it that is set on the project:
+
+| Kind | Recognised by | Notes |
+|---|---|---|
+| Next.js | `next` in `package.json` | Prisma migrations are run, with a copy of the database first. |
+| Node.js | a `start` script in `package.json` | Must listen on the port in `PORT`. |
+| ASP.NET Core | one web project (`Microsoft.NET.Sdk.Web`) | Published with its own runtime, so any .NET version the SDK can build works. |
+| .NET console program | one program (`<OutputType>Exe</OutputType>`) and no web project | Runs as a job: at the times you choose, or by hand. |
+| Static site, built with Node.js | a `build` script but no server | The site is found in `dist`, `build` or `out`. |
+| Static site | `index.html` in the folder, `public`, `site`, `www` or `dist` | Everything there is public, except names that start with a dot. Files too large for git can be added on the server. |
+
+With more than one .NET web project, or more than one .NET program, Terrarium stops and says which it found. Set the folder of the right one
+under **Settings → Deployment**.
+
+How they are built and started, in a new folder for every version. The project's own variables are also there while it builds.
+
+| Kind | Commands |
+|---|---|
+| Next.js | `npm ci --include=dev`, `npm run build`, then `next start`. Not the `standalone` output. |
+| Node.js | `npm ci --include=dev`, `npm run build` if there is one, then `npm run start`. |
+| ASP.NET Core | `dotnet publish --configuration Release --runtime linux-x64 --self-contained true` |
+| .NET console program | The same. |
+| Static site, built with Node.js | `npm ci --include=dev`, `npm run build`. Without a `404.html`, every unknown address shows the front page, as a single-page app needs. |
+| Static site | Nothing. |
+
+With `prisma` and a `prisma/migrations` folder, `prisma migrate deploy` is run while the last version is stopped. Others change the database
+themselves when they start. Both get a copy of it first, which is put back if the new version does not start.
+
+## Variables
+
+Set by Terrarium. A variable with the same name under **Variables** on the project wins, except those marked *fixed*.
+While a version is built, `APP_VERSION` and `NODE_ENV` are not set, and `CI` is `1`.
+
+| Variable | Is |
+|---|---|
+| `PORT` | The port to listen on. *Fixed.* |
+| `HOST`, `HOSTNAME` | `127.0.0.1`. *Fixed.* |
+| `ASPNETCORE_URLS` | The address and port, for ASP.NET Core. *Fixed.* |
+| `DATA_DIR` | The folder for everything that must be kept. *Fixed.* |
+| `UPLOAD_DIR` | `uploads` in the data folder. Create it if it is not there. |
+| `CACHE_DIR` | A folder for what can be made again. Not in the backups. Create it if it is not there. |
+| `DATABASE_URL` | The SQLite database, `app.db` in the data folder, as `file:/…/app.db`. |
+| `ConnectionStrings__DefaultConnection`, `ConnectionStrings__Default` | The same database, for .NET: `Data Source=/…/app.db`. |
+| `APP_VERSION` | The tag that is running. |
+| `NODE_ENV` | `production` |
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true`, so ASP.NET Core sees the visitor's address and `https`, and not nginx. |
+| `HOME`, `PATH` | A folder of the project's own, and where Node.js and .NET are. *Fixed.* |
+| `DOTNET_gcServer`, `DOTNET_NOLOGO`, `DOTNET_CLI_TELEMETRY_OPTOUT`, `NEXT_TELEMETRY_DISABLED`, `npm_config_update_notifier` | Less memory, and no messages or reports from the tools. |
+
+## Must
+
+For everything that runs all the time:
+
+- **Be tagged.** Terrarium deploys git tags: `git tag v1.0.0 && git push origin v1.0.0`. After the first deploy, new tags are
+  deployed by themselves within a few minutes, unless that is turned off under **Settings → Deployment**. The numbers must go
+  up, and what is before them must stay the same: after `v1.2.0` comes `v1.2.1`, and after `deploy-2026-05-01-1` comes
+  `deploy-2026-05-01-2`. A tag with letters after the numbers, such as `v2.0.0-beta`, is only deployed by hand.
+- **Listen on `127.0.0.1` and the port in `PORT`.** Not for static sites, which Terrarium serves itself. ASP.NET Core
+  needs nothing: it gets `ASPNETCORE_URLS`.
+- **Clean up what is not needed.** A project may keep 10 GB in its data folder and `/tmp`, unless another limit is chosen under
+  **Settings → General**. With more, a message is sent. It goes on running, but is stopped if the server's disk gets almost full.
+- **Other projects are reached on their public address.** The port is closed to them, so `http://127.0.0.1:<port>` only
+  works from the project itself. Nor can a project listen on another project's port: those are 21000 to 21999.
+- **Answer at `/` within 60 seconds of starting,** with anything below 500. A new version that does not is taken back.
+  While nothing listens on the port, visitors see "Back in a moment" with the status 503, and the page tries again by itself.
+- **Keep files only in `DATA_DIR`.** Everything else is read-only or replaced by the next version. The SQLite database is
+  `DATABASE_URL`, and for .NET `ConnectionStrings__DefaultConnection`. Only this folder is backed up.
+  What is in it can be seen, downloaded and deleted under **Files** on the project.
+- **Keep what can be downloaded or made again in `CACHE_DIR`,** such as a language model or thumbnails. It is kept between
+  versions, but is not in the backups. Create the folder if it is not there.
+- **Commit the lock file** (`package-lock.json`) for Node.js and Next.js.
+- **It must be able to restart at any time.** Updates of the server restart it, sometimes at night, so do not keep anything only in
+  memory that cannot be lost.
+- **Work with the versions on the server.** They are under **System → Server**. Small updates of Node.js and the .NET
+  SDK are installed every night; a new major version is only used when it is chosen there, and then from the project's next
+  deploy. A running Node.js project gets a small update when it is restarted, a .NET project when it is deployed again.
+- **Read secrets from environment variables,** set under Variables on the project. Never commit them.
+
+## Should: a health address
+
+Terrarium asks every running project once a minute whether it is well. Without anything else it asks the front page, and
+every answer below 500 counts as well. Give the project its own address for it when the front page is heavy, or when
+there is more to check than that the program runs.
+
+1. Add a route such as `GET /health`, and deploy the version that has it.
+2. Set the path under **Settings → General** on the project. A running project is asked at once, so a typing
+   mistake is found there.
+
+Terrarium also asks the main address of every running project through the internet every five minutes, and shows it under
+**Needs attention** when visitors cannot get through, such as when the name or Cloudflare does not work. Nothing has to be
+set up for it, and every answer from the project itself counts as reached.
+
+What goes wrong is kept under **Incidents**, for each project and for all of them under **Monitoring**. Terrarium can also
+send it to a channel in Discord or Slack, or to a topic on ntfy.sh: choose where, what and when not to
+under **Monitoring → Notifications**, and what is different for a project under its **Settings**.
+
+Rules for the route:
+
+| Answer | Means |
+|---|---|
+| 200–299 | All is well. |
+| 503 (or anything else) | Something is wrong: the project is shown as down, with the status. |
+| No answer within 5 seconds | Down. |
+
+- **No login and no redirect.** Terrarium asks `http://127.0.0.1:<port>/health` directly, with `User-Agent: Terrarium-Health`.
+  Leave that out of the access log if it logs every request.
+- **Keep it quick and light.** Do not call a slow service in the request; let a timer check it, and answer with the last result.
+- **Say no only when someone has to do something.** One failed call to another service is not yet a reason.
+- **It is public** when the project has an address. No secrets, versions or error texts from inside.
+- It does not decide deploys. Those ask `/`, so a problem at another service cannot stop a fix from going out.
+
+Only the status decides whether the project is up. What the route answers is shown on the project's page, under
+**Monitoring**, when it uses this form:
+
+```json
+{
+  "status": "ok",
+  "checks": {
+    "database": { "status": "ok" },
+    "import": { "status": "warning", "message": "Last run 26 hours ago" }
+  }
+}
+```
+
+`status` is `ok`, `warning` or `error`. Answer 503 when the whole is `error`, else 200. `checks` and `message` can be
+left out. ASP.NET Core's own plain answer (`Healthy`, `Degraded` or `Unhealthy`) is shown as the status.
+
+What is shown, and how:
+
+- The last answer only, with the time it was asked: the whole status, and each check with its name, status and
+  `message`. Terrarium keeps it in memory, not in its database, and shows it only to those who can see the project.
+- Text from the answer is never put in incidents or messages. When the project is down, its page shows the failing
+  checks, but incidents only say which status it answered.
+- At most 16 KB is read, within the same 5 seconds. A bigger, slower, compressed (`Content-Encoding`), or other than
+  UTF-8 answer shows nothing extra; so does a page (`text/html`) or JSON in another form. Use `application/json` or
+  `text/plain`.
+- At most 20 checks; the rest are counted, not shown. Names are cut at 60 characters and messages at 200. Control
+  characters and marks that change the direction of text are taken out, and everything is shown as plain text.
+- None of this ever makes the project count as down or up: that is the status alone.
+
+The answer is still public, and now also shown on the page: no secrets, versions or error texts from inside, as above.
+A message such as "Last run 26 hours ago" is the right size.
+
+Next.js (`app/health/route.ts`):
+
+```ts
+export const dynamic = 'force-dynamic'
+
+export async function GET() {
+  const ok = await databaseAnswers()
+  return Response.json({ status: ok ? 'ok' : 'error' }, { status: ok ? 200 : 503 })
+}
+```
+
+ASP.NET Core:
+
+```csharp
+builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>(); // Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore
+app.MapHealthChecks("/health");
+```
+
+A static site needs none: its front page is a file.
+
+## Jobs
+
+A .NET console program that does one thing and ends. Terrarium builds it, starts it at the times chosen on the project's
+page (every few minutes, hourly, on some days at a time, or monthly), and keeps how each run went. It can also be started
+there with **Run now**. The program has no timer, loop or scheduler of its own.
+
+**The repository**
+
+- One project with `<Project Sdk="Microsoft.NET.Sdk">` and `<OutputType>Exe</OutputType>`, and a modern
+  `<TargetFramework>`, such as `net10.0`. .NET Framework (`net48`) only runs on Windows and is refused.
+- Test projects do not count. With more than one program, set the folder of the right one under **Settings → Deployment**.
+- No Dockerfile, service file, cron job or deploy script. Terrarium publishes for `linux-x64`, with the runtime inside.
+- A git tag for each version: `git tag v1.0.0 && git push origin v1.0.0`.
+
+**The program**
+
+- **Do the work, then end.** Exit code 0 is success. Anything else, or an unhandled exception, is a failed run, and is
+  shown under "Needs attention" until a run goes well. Do not catch an error only to end with 0.
+- **Never wait for input.** There is no keyboard, and no command-line arguments: use variables for choices.
+- **It must be safe to run once more.** Someone can choose Run now after the planned run. If doing it twice is a problem,
+  such as sending the same message again, remember in the database what was done.
+- A run is stopped after 1 hour, or if it uses more memory than it may (1 GB, unless another limit is chosen under **Settings → General**). Two runs of the same job never overlap.
+- If the server was off at the time, the job runs once when the server is on again, so the time can be later than planned.
+- `DateTime.Now` and `DateTime.Today` are in the server's time zone, the same as the times chosen on the page.
+- It can call other services on the internet. Give calls a timeout, and check the answer (`EnsureSuccessStatusCode()`).
+- It runs on Linux: file names are case-sensitive, paths use `/`, and there is no registry or Windows login.
+
+**Settings and secrets**
+
+Environment variables, set under **Variables** on the project, where passwords, tokens and webhook addresses are marked as
+secret. Never put them in the repository. They are read at each run, so a change is used by the next one. `Discord__WebhookUrl`
+is `Discord:WebhookUrl` in .NET's configuration. Stop with a clear message when a needed one is missing.
+
+Terrarium sets these itself:
+
+| Variable | Is |
+|---|---|
+| `ConnectionStrings__DefaultConnection` | The SQLite database, as .NET wants it: `GetConnectionString("DefaultConnection")`. |
+| `DATA_DIR` | The only folder where files can be kept. The database is `app.db` there. |
+| `CACHE_DIR` | A folder for what can be made again. Not in the backups. Create it if it is not there. |
+| `APP_VERSION` | The tag that is running. |
+
+**Data**
+
+- SQLite, through `Microsoft.Data.Sqlite` or Entity Framework Core. There is no SQL Server or MySQL. When moving from SQL
+  Server, look at `GETDATE()`, `TOP`, `ISNULL` and date parts: SQLite has `date('now', 'localtime')`, `LIMIT`, `IFNULL` and
+  `strftime('%m-%d', …)`. Store dates as text, `yyyy-MM-dd`.
+- The database does not exist at the first run. Create what is missing at every start (`CREATE TABLE IF NOT EXISTS …`, or
+  `Database.Migrate()`).
+- Everything else is read-only, also the folder the program is in. Only `DATA_DIR` is backed up, every night.
+- The database can be looked in, and changed, in Terrarium under *Database*. Every SQLite file in the data folder whose name
+  ends in `.db`, `.db3`, `.sqlite` or `.sqlite3` is found. Changes are made while the project runs, so do not keep the
+  database locked for long, and do not count on rows staying as they were read.
+- To bring existing data along, make an `app.db` on your own machine and pack it, with the database at the top of the
+  archive. Upload it under **Backups** on the project, after the first deploy, and restore it. A database with another name
+  becomes `app.db`, unless the project already uses one with that name:
+
+  ```
+  tar -czf data.tar.gz app.db
+  ```
+
+  Close every program that has the database open first, so nothing is left in an `app.db-wal` file beside it.
+
+**Log**
+
+Write to standard output. What a run wrote is shown with the run, and can be searched under Logs. Say what was found and
+done ("3 rows, 1 message sent"), also when there was nothing to do. A line that starts with `<3>` is shown as an error and
+one with `<4>` as a warning. Do not write secrets, also not a webhook address in an error message.
+
+**A whole job**
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.16" />
+  </ItemGroup>
+</Project>
+```
+
+```csharp
+using System.Net.Http.Json;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Configuration;
+
+var config = new ConfigurationBuilder().AddEnvironmentVariables().Build();
+var webhook = config["Reminders:WebhookUrl"]; // the variable Reminders__WebhookUrl
+if (string.IsNullOrEmpty(webhook))
+{
+    Console.WriteLine("<3>The variable Reminders__WebhookUrl is missing.");
+    return 1;
+}
+
+using var db = new SqliteConnection(config.GetConnectionString("DefaultConnection") ?? "Data Source=app.db");
+db.Open();
+Execute("CREATE TABLE IF NOT EXISTS Reminders (Id INTEGER PRIMARY KEY, Text TEXT NOT NULL, Day TEXT NOT NULL, SentAt TEXT)");
+
+var due = new List<(long Id, string Text)>();
+using (var find = db.CreateCommand())
+{
+    find.CommandText = "SELECT Id, Text FROM Reminders WHERE Day <= $today AND SentAt IS NULL";
+    find.Parameters.AddWithValue("$today", DateTime.Today.ToString("yyyy-MM-dd"));
+    using var rows = find.ExecuteReader();
+    while (rows.Read()) due.Add((rows.GetInt64(0), rows.GetString(1)));
+}
+
+using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+foreach (var (id, text) in due)
+{
+    var answer = await http.PostAsJsonAsync(webhook, new { content = text });
+    if (!answer.IsSuccessStatusCode)
+    {
+        Console.WriteLine($"<3>The webhook answered {(int)answer.StatusCode}.");
+        return 1;
+    }
+
+    Execute("UPDATE Reminders SET SentAt = datetime('now') WHERE Id = $id", ("$id", id)); // at once, so it is never sent twice
+}
+
+Console.WriteLine($"{due.Count} reminders sent.");
+return 0;
+
+void Execute(string sql, params (string Name, object Value)[] values)
+{
+    using var command = db.CreateCommand();
+    command.CommandText = sql;
+    foreach (var (name, value) in values) command.Parameters.AddWithValue(name, value);
+    command.ExecuteNonQuery();
+}
+```
+
+**On Terrarium**
+
+1. Create the project, and give Terrarium access to the repository.
+2. Add the variables.
+3. Deploy the tag. Nothing runs yet.
+4. Restore the data, if there is some to bring along.
+5. Choose **Run now** and read what it wrote. Then choose when it runs.
+
+## Static sites
+
+- **Put the site in `public/`,** not at the top of the repository. Everything next to `index.html` is public, so at the top
+  that is also notes, scripts and deploy files. Only names that start with a dot are held back.
+- **Files too large for git** (videos, PDFs) go in `/srv/terrarium/<project>/files/` on the server. They are served together
+  with the site: `files/cases/1.pdf` is `/cases/1.pdf`. The repository's own files win when both have one. Deploys do not
+  touch them, and **they are not in the nightly backups**, only in a copy of the whole server, so keep the originals.
+
+  ```
+  scp -r cases root@<server>:/srv/terrarium/<project>/files/
+  ```
+
+## Should: logs
+
+- **Keep secrets out of addresses.** nginx logs the whole address of every visit. If a client can only take an address with
+  a token in it, turn the log off under **Settings → Addresses** before the project gets an address.
+- `APP_VERSION` is the tag that is running, for showing or logging it.
+
+Write to standard output, one line per event. The lines are under Logs, where they can be searched. A line that starts
+with `<3>` is shown as an error and one with `<4>` as a warning.
+
+## Could: faster deploys
+
+Every version is built in a new, empty folder, so nothing of the last build is used again except the downloaded packages.
+The deploy log ends with how long each step took. What helps most:
+
+- **Blazor WebAssembly:** most of the build is compressing its files for visitors, at the strongest setting. With
+  `<_BlazorBrotliCompressionLevel>Optimal</_BlazorBrotliCompressionLevel>` in the web project, a typical deploy took about
+  half as long, and visitors download about a quarter more the first time. This is a setting of .NET's own, which a later
+  version may change.
+- **Fewer projects.** Each class library is compiled on its own; a handful of small ones can often be one.
+- **Lock package versions** (`11.0.1`, not `11.0.*`), so a deploy does not have to ask which version is the newest.

@@ -3,7 +3,7 @@
 A self-hosted control panel for an Ubuntu server: websites, services, jobs, databases and logs from a web interface.
 
 Terrarium is in early development, and its source code is private. This repository holds what a server needs to
-install it. Without access to the source repository the script stops before it installs Terrarium.
+install it, and how to make projects for it. Without access to the source repository the script stops before it installs Terrarium.
 
 ## Install
 
@@ -20,6 +20,13 @@ sudo bash install.sh
 
 The script updates the system, sets up the firewall (SSH, 80 and 443), builds the newest release on the server, and
 ends with an address, a certificate fingerprint and a one-time setup code. `bash install.sh --help` lists the options.
+
+## Projects for Terrarium
+
+- [AGENTS.md](AGENTS.md): where a coding agent starts, for a new project or one that has to be moved.
+- [PROJECTS.md](PROJECTS.md): what a project needs, what Terrarium gives it, and examples.
+
+Both are updated with each release. Keep a clone beside your projects, and pull before you start on one.
 
 ## Signed releases
 
