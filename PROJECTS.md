@@ -17,7 +17,7 @@ Recognised from the files, in the repository itself or in a folder of it that is
 | ASP.NET Core | one web project (`Microsoft.NET.Sdk.Web`) | Published with its own runtime, so any .NET version the SDK can build works. |
 | .NET console program | one program (`<OutputType>Exe</OutputType>`) and no web project | Runs as a job: at the times you choose, or by hand. |
 | Static site, built with Node.js | a `build` script but no server | The site is found in `dist`, `build` or `out`. |
-| Static site | `index.html` in the folder, `public`, `site`, `www` or `dist` | Everything there is public, except names that start with a dot. Files too large for git can be added on the server. |
+| Static site | `index.html` in the folder, `public`, `site`, `www` or `dist` | Everything there is public, except names that start with a dot. Files too large for git can be uploaded in Terrarium. |
 
 With more than one .NET web project, or more than one .NET program, Terrarium stops and says which it found. Set the folder of the right one
 under **Settings → Deployment**.
@@ -51,11 +51,17 @@ While a version is built, `APP_VERSION` and `NODE_ENV` are not set, and `CI` is 
 | `CACHE_DIR` | A folder for what can be made again. Not in the backups. Create it if it is not there. |
 | `DATABASE_URL` | The SQLite database, `app.db` in the data folder, as `file:/…/app.db`. |
 | `ConnectionStrings__DefaultConnection`, `ConnectionStrings__Default` | The same database, for .NET: `Data Source=/…/app.db`. |
+| `MYSQL_HOST`, `MYSQL_PORT` | Only with a [MySQL database](#mysql): `127.0.0.1` and `3306`. |
+| `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` | Only with a MySQL database: its name, the project's user and its password. Secret. |
+| `MYSQL_URL` | The same as one address: `mysql://user:password@127.0.0.1:3306/database`. |
+| `ConnectionStrings__MySql` | The same for .NET: `Server=127.0.0.1;Port=3306;Database=…;User ID=…;Password=…`. |
 | `APP_VERSION` | The tag that is running. |
 | `NODE_ENV` | `production` |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true`, so ASP.NET Core sees the visitor's address and `https`, and not nginx. |
 | `HOME`, `PATH` | A folder of the project's own, and where Node.js and .NET are. *Fixed.* |
 | `DOTNET_gcServer`, `DOTNET_NOLOGO`, `DOTNET_CLI_TELEMETRY_OPTOUT`, `NEXT_TELEMETRY_DISABLED`, `npm_config_update_notifier` | Less memory, and no messages or reports from the tools. |
+
+The variables of a MySQL database are secret, like the project's own secret variables: they are never shown, and are hidden in logs.
 
 ## Must
 
@@ -69,13 +75,16 @@ For everything that runs all the time:
   needs nothing: it gets `ASPNETCORE_URLS`.
 - **Clean up what is not needed.** A project may keep 10 GB in its data folder and `/tmp`, unless another limit is chosen under
   **Settings → General**. With more, a message is sent. It goes on running, but is stopped if the server's disk gets almost full.
+  An upload under **Files** that would take it over its limit, or leave the server's disk almost full, is refused.
 - **Other projects are reached on their public address.** The port is closed to them, so `http://127.0.0.1:<port>` only
   works from the project itself. Nor can a project listen on another project's port: those are 21000 to 21999.
 - **Answer at `/` within 60 seconds of starting,** with anything below 500. A new version that does not is taken back.
   While nothing listens on the port, visitors see "Back in a moment" with the status 503, and the page tries again by itself.
 - **Keep files only in `DATA_DIR`.** Everything else is read-only or replaced by the next version. The SQLite database is
   `DATABASE_URL`, and for .NET `ConnectionStrings__DefaultConnection`. Only this folder is backed up.
-  What is in it can be seen, downloaded and deleted under **Files** on the project.
+  What is in it can be seen, downloaded and deleted under **Files** on the project. Files for the program to read, such as a list
+  to import, can be uploaded there too, and folders made. A file only gets its name when all of it has arrived, so a program
+  that looks for it never reads half a file. A database cannot be replaced while the project runs.
 - **Keep what can be downloaded or made again in `CACHE_DIR`,** such as a language model or thumbnails. It is kept between
   versions, but is not in the backups. Create the folder if it is not there.
 - **Commit the lock file** (`package-lock.json`) for Node.js and Next.js.
@@ -171,6 +180,33 @@ app.MapHealthChecks("/health");
 
 A static site needs none: its front page is a file.
 
+## Could: a lock, headers and redirects
+
+Under **Settings → Addresses** on the project. nginx does all of it, before the project is asked, on all its addresses.
+
+**Who may visit:** everyone, or only with a name and password, with a token, or with either. Terrarium makes the tokens and
+shows each one once; clients send it as `Authorization: Bearer <token>`. Each name and token can be taken away alone.
+
+- While the lock is on, the project **does not get the `Authorization` header**, so it never sees a password or a token. It gets
+  `X-Terrarium-Visitor` instead: the name, or `token:` and the label of the token. nginx always sets that header itself, so a
+  visitor cannot send one (when the lock is off, it is not there at all).
+- **A project that uses `Authorization` itself,** for its own login or API, cannot use the lock.
+- **Open paths** need no password: `/health` is exactly that path, and `/hooks/` is everything below it. They are matched on the
+  path as nginx has decoded it. A path sent with encoded dots, slashes or backslashes, or with `.`, `..` or `//` in it, needs the
+  password there too. nginx itself answers `/hooks` with a redirect to `/hooks/`.
+- Many requests with a wrong password from one visitor get 429 for a while. Health checks from Terrarium go straight to the
+  port, so they need no open path.
+- "Back in a moment" is shown without the password; it says nothing about the project.
+
+**Headers** are put on every answer, also on errors and redirects, in place of the same header from the project. Headers that
+nginx or browsers depend on, such as `Set-Cookie`, `Content-Type` or `Location`, cannot be set. **Caching** is as the project
+says, never (`Cache-Control: no-store`), or a time for files: images, styles, scripts, fonts and media that are answered
+with 200 or 304. Other answers keep the project's own `Cache-Control`.
+
+**Redirects** go from a path to another path or a full `https://` address, permanent (301) or temporary (302). With
+"everything below it", `/blog/a` goes to `/news/a`. The question, such as `?page=2`, is kept. nginx answers them without the
+password.
+
 ## Jobs
 
 A .NET console program that does one thing and ends. Terrarium builds it, starts it at the times chosen on the project's
@@ -215,7 +251,7 @@ Terrarium sets these itself:
 
 **Data**
 
-- SQLite, through `Microsoft.Data.Sqlite` or Entity Framework Core. There is no SQL Server or MySQL. When moving from SQL
+- SQLite, through `Microsoft.Data.Sqlite` or Entity Framework Core, or a [MySQL database](#mysql) when the job needs one. There is no SQL Server. When moving from SQL
   Server, look at `GETDATE()`, `TOP`, `ISNULL` and date parts: SQLite has `date('now', 'localtime')`, `LIMIT`, `IFNULL` and
   `strftime('%m-%d', …)`. Store dates as text, `yyyy-MM-dd`.
 - The database does not exist at the first run. Create what is missing at every start (`CREATE TABLE IF NOT EXISTS …`, or
@@ -316,16 +352,66 @@ void Execute(string sql, params (string Name, object Value)[] values)
 4. Restore the data, if there is some to bring along.
 5. Choose **Run now** and read what it wrote. Then choose when it runs.
 
+## MySQL
+
+Every project has SQLite. A project that needs MySQL can have a MySQL 8.4 database of its own. Nothing is made by itself: a person chooses
+**Create a MySQL database** on the project's **Database** tab. The first time on a server, MySQL itself is installed first, which takes a few
+minutes. A project that has never been deployed can have one too.
+
+- **One database and one user, for this project only.** The user can do anything in its own database, and nothing outside it: no other
+  database, no files on the server (`LOAD DATA`, `INTO OUTFILE`), no other users. The database can only be reached from the server itself,
+  on `127.0.0.1:3306`.
+- **Read the variables** `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_PASSWORD`, or `MYSQL_URL`, or for .NET
+  `ConnectionStrings__MySql`: `GetConnectionString("MySql")`. Never write the password anywhere. The project gets them from its next start;
+  the Database tab offers to restart it. `DATABASE_URL` and `ConnectionStrings__DefaultConnection` go on being the SQLite database.
+- **Create what is missing at every start**, as with SQLite: the database is empty at first.
+- **UTF-8 is `utf8mb4`.** It is what the database uses, and what the connection should use (MySqlConnector and `mysql2` do by themselves).
+- **Use InnoDB tables** (the default). Backups are made while the project runs, in one transaction: other tables can change while they are read.
+- **At most 20 connections at a time.** MySQL is small, for a small server: keep the pool small.
+- It counts in the project's disk limit, together with the data folder.
+
+Backups have a dump of the database, `terrarium-mysql.sql` at the top of the archive, made with `mysqldump --single-transaction`. A restore
+empties the database and puts the dump back, as the project's own user, so it cannot reach another project's database. A backup without a
+dump leaves the database as it is. To bring an existing MySQL database along, dump only the database itself (no `CREATE DATABASE` or `USE`)
+and pack it with that name:
+
+```
+mysqldump --single-transaction --routines --triggers --events --no-tablespaces --set-gtid-purged=OFF --hex-blob \
+  --default-character-set=utf8mb4 --result-file=terrarium-mysql.sql mydatabase
+tar -czf data.tar.gz terrarium-mysql.sql
+```
+
+Upload it under **Backups** after the database has been created, and restore it. A restore replaces all the project's data, so pack the
+files of its data folder along when it has some. A `DEFINER` other than the project's own user is refused,
+so leave it out (`sed -i 's/DEFINER=[^ ]* //'`) when it comes from another server.
+
+Before each deploy the running version is stopped while the database is copied, so it can be put back exactly if the new version does not
+start. For a large database that takes a while, and the log says how long. If the server's disk has too little room for the copy, the deploy
+stops before anything is changed.
+
+On the **Database** tab the MySQL database is shown like a SQLite one: tables, rows, the structure and SQL. Reading is one statement at a
+time, in a read-only transaction. With changes allowed (after a backup), SQL runs in one transaction, except changes to the tables themselves
+(`CREATE`, `ALTER`, `DROP`), which MySQL makes at once.
+
+The database can be deleted there too, after typing the project's name. A backup with the database in it is made first, kept until it is
+deleted by hand. Deleting the project deletes its database, without a backup.
+
 ## Static sites
 
 - **Put the site in `public/`,** not at the top of the repository. Everything next to `index.html` is public, so at the top
   that is also notes, scripts and deploy files. Only names that start with a dot are held back.
-- **Files too large for git** (videos, PDFs) go in `/srv/terrarium/<project>/files/` on the server. They are served together
-  with the site: `files/cases/1.pdf` is `/cases/1.pdf`. The repository's own files win when both have one. Deploys do not
-  touch them, and **they are not in the nightly backups**, only in a copy of the whole server, so keep the originals.
+- **Files too large for git** (videos, PDFs) go in `/srv/terrarium/<project>/files/` on the server. Upload them under
+  **Files → Site files** on the project: one or many at a time, several GB each, and folders can be made there. They are
+  served together with the site: `files/cases/1.pdf` is `/cases/1.pdf`. The repository's own files win when both have one.
+  Deploys do not touch them, the site itself cannot change them, and **they are not in the nightly backups**, only in a copy of
+  the whole server, so keep the originals. Names that start with a dot are not served.
+
+  They can also be copied there as root, but then they belong to root, and cannot be replaced or deleted in Terrarium while they
+  are in a folder that root made. Give them to the project afterwards:
 
   ```
   scp -r cases root@<server>:/srv/terrarium/<project>/files/
+  ssh root@<server> chown -R terra-<project>: /srv/terrarium/<project>/files
   ```
 
 ## Should: logs
