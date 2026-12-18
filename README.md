@@ -25,8 +25,9 @@ ends with an address, a certificate fingerprint and a one-time setup code. `bash
 
 - [AGENTS.md](AGENTS.md): where a coding agent starts, for a new project or one that has to be moved.
 - [PROJECTS.md](PROJECTS.md): what a project needs, what Terrarium gives it, and examples.
+- [MYSQL-ACCESS.md](MYSQL-ACCESS.md): reach a project's MySQL database from your own computer, with MySQL Workbench or another program.
 
-Both are updated with each release. Keep a clone beside your projects, and pull before you start on one.
+They are updated with each release. Keep a clone beside your projects, and pull before you start on one.
 
 ## Signed releases
 

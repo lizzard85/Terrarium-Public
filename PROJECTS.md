@@ -225,7 +225,7 @@ there with **Run now**. The program has no timer, loop or scheduler of its own.
 
 - **Do the work, then end.** Exit code 0 is success. Anything else, or an unhandled exception, is a failed run, and is
   shown under "Needs attention" until a run goes well. Do not catch an error only to end with 0.
-- **Never wait for input.** There is no keyboard, and no command-line arguments: use variables for choices.
+- **Never wait for input.** There is no keyboard. What can be chosen for a run comes as [arguments](#arguments), and what is always the same as variables.
 - **It must be safe to run once more.** Someone can choose Run now after the planned run. If doing it twice is a problem,
   such as sending the same message again, remember in the database what was done.
 - A run is stopped after 1 hour, or if it uses more memory than it may (1 GB, unless another limit is chosen under **Settings → General**). Two runs of the same job never overlap.
@@ -352,6 +352,31 @@ void Execute(string sql, params (string Name, object Value)[] values)
 4. Restore the data, if there is some to bring along.
 5. Choose **Run now** and read what it wrote. Then choose when it runs.
 
+### Arguments
+
+A job can be told something on its command line, for work that is done by hand now and then, such as `import 2026-12-24 --dry-run`. Choose
+**With arguments** beside **Run now** on the project's page. The planned runs can have arguments too, in **When it runs**. The two are
+separate: **Run now** alone gives the program none, also when the schedule has some.
+
+```csharp
+// Program.cs. "args" is empty when the run has no arguments.
+var dryRun = args.Contains("--dry-run");
+switch (args.FirstOrDefault())
+{
+    case null: SendReminders(dryRun); return 0;                                     // the planned runs
+    case "import" when args.Length > 1: Import(DateOnly.Parse(args[1]), dryRun); return 0;
+    default: Console.WriteLine($"<3>Unknown: {string.Join(' ', args)}"); return 1;  // never guess
+}
+```
+
+- Spaces separate the arguments. Put double quotes around one with spaces, `"Ann Lee"`, and write `""` inside the quotes for a quote
+  itself. The page shows the list the program will get.
+- There is no shell, so everything else is only text: `$HOME`, `*`, `%`, `;` and `\`.
+- At most 50 arguments, with 4,000 characters in all.
+- They are kept with each run, for everyone who can see the project. **Secrets belong under Variables**; an argument with the value of a secret
+  variable in it is refused.
+- A program that gets arguments it does not know should end with an error, and not do its usual work.
+
 ## MySQL
 
 Every project has SQLite. A project that needs MySQL can have a MySQL 8.4 database of its own. Nothing is made by itself: a person chooses
@@ -361,6 +386,8 @@ minutes. A project that has never been deployed can have one too.
 - **One database and one user, for this project only.** The user can do anything in its own database, and nothing outside it: no other
   database, no files on the server (`LOAD DATA`, `INTO OUTFILE`), no other users. The database can only be reached from the server itself,
   on `127.0.0.1:3306`.
+- **People can reach it from their own computer** with MySQL Workbench or another program, through an SSH tunnel: **Give someone access** on
+  the Database tab. Step by step in [MYSQL-ACCESS.md](MYSQL-ACCESS.md). A program that runs somewhere else is not what it is for.
 - **Read the variables** `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_PASSWORD`, or `MYSQL_URL`, or for .NET
   `ConnectionStrings__MySql`: `GetConnectionString("MySql")`. Never write the password anywhere. The project gets them from its next start;
   the Database tab offers to restart it. `DATABASE_URL` and `ConnectionStrings__DefaultConnection` go on being the SQLite database.

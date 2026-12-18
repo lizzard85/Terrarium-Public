@@ -3,7 +3,7 @@
 Terrarium is a control panel on an Ubuntu server. It takes a git tag from a project's GitHub repository, builds it on the server, and
 runs it behind nginx with an address, a database and nightly backups. You write the project; a person creates it in Terrarium.
 
-This is the documentation for Terrarium **v0.24.0**.
+This is the documentation for Terrarium **v0.25.0**.
 
 ## Before you start
 
@@ -115,7 +115,7 @@ The same, as JSON under `/api/v1`, with `Authorization: Bearer <token>`. Only `G
 | `/api/v1/projects/{name}/deploys` | Deploys, backups and restores, newest first. |
 | `/api/v1/projects/{name}/deploys/{id}` | One deploy, with its steps and the end of its log (`?tail=200`). `latest` is the newest deploy. |
 | `/api/v1/projects/{name}/deploys/{id}/log?from=0` | The whole log, in parts: ask again with `from` set to `next` while `more` is true. |
-| `/api/v1/projects/{name}/runs`, `/runs/{id}` | A job's runs, and what one wrote. `latest` is the newest. |
+| `/api/v1/projects/{name}/runs`, `/runs/{id}` | A job's runs, with the arguments each had, and what one wrote. `latest` is the newest. |
 | `/api/v1/projects/{name}/monitoring` | Health, uptime, answer time and memory over the last day, by hour. |
 | `/api/v1/projects/{name}/tags` | Tags that can be deployed, newest first. |
 | `/api/v1/projects/{name}/variables` | The names of the variables, and which are secret. Never values. |
