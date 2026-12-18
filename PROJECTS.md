@@ -404,7 +404,7 @@ deleted by hand. Deleting the project deletes its database, without a backup.
   **Files → Site files** on the project: one or many at a time, several GB each, and folders can be made there. They are
   served together with the site: `files/cases/1.pdf` is `/cases/1.pdf`. The repository's own files win when both have one.
   Deploys do not touch them, the site itself cannot change them, and **they are not in the nightly backups**, only in a copy of
-  the whole server, so keep the originals. Names that start with a dot are not served.
+  the whole server, downloaded or sent outside it, so keep the originals. Names that start with a dot are not served.
 
   They can also be copied there as root, but then they belong to root, and cannot be replaced or deleted in Terrarium while they
   are in a folder that root made. Give them to the project afterwards:
