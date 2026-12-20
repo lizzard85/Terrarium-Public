@@ -423,6 +423,12 @@ tables, their rows and structure, and SQL. What to know when a project's data is
 - It is the real database, while the project runs, and no backup is made by itself. **Back up now** in the window makes one.
 - Each statement is final at once, unless **Manual** is chosen. Then nothing is final before **Commit**, and a transaction nobody uses for
   10 minutes is rolled back. `CREATE`, `ALTER` and `DROP` are always final at once in MySQL.
+- A `SELECT` gets only as many rows as chosen beside **Manual**, unless it has a `LIMIT` of its own. There is room for 50,000 at most.
+- **Parameters:** write `@id` for what changes (in SQLite also `:id` and `$id`), and the window asks for the values when it runs. They are sent
+  beside the SQL, so nothing in them is taken for SQL. In MySQL, a variable the SQL gives a value itself (`SET @x = 1`) is not asked for.
+- **Save** (Ctrl+S) keeps the SQL with the project, as a **query** to go on working with, or a **snippet** that is run straight from the list.
+  Everybody who can open the project's databases sees them. They are `.sql` files in `/etc/terrarium/projects/<project>/sql/`, which the project
+  itself cannot read or change. They are in the copies of Terrarium, not in the project's backups, and are deleted with the project.
 - **An open transaction can make the project wait.** SQLite lets only one write at a time, so the project needs a busy timeout
   (`PRAGMA busy_timeout = 5000`; .NET waits 30 seconds by itself).
 - A deploy, a restore and deleting the MySQL database close the window's connections, and what was not committed is rolled back. An export
