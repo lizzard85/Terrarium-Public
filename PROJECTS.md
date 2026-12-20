@@ -425,7 +425,14 @@ tables, their rows and structure, and SQL. What to know when a project's data is
   10 minutes is rolled back. `CREATE`, `ALTER` and `DROP` are always final at once in MySQL.
 - **An open transaction can make the project wait.** SQLite lets only one write at a time, so the project needs a busy timeout
   (`PRAGMA busy_timeout = 5000`; .NET waits 30 seconds by itself).
-- A deploy, a restore and deleting the MySQL database close the window's connections, and what was not committed is rolled back.
+- A deploy, a restore and deleting the MySQL database close the window's connections, and what was not committed is rolled back. An export
+  that is being downloaded then fails.
+- **The structure of a table** is changed under **Structure → Edit structure**, and the **+** at Tables makes a new one. The SQL it takes is
+  shown all the time, and nothing is done before **Save**. SQLite cannot change everything by itself: then a new table is made, the rows are
+  copied, and it takes the old one's place, all in one transaction, so the project waits to write meanwhile. MySQL may lock a large table
+  while it is changed. The project's own migrations know nothing of changes made here: put them there too.
+- **Export** saves a table as CSV, or chosen tables or the whole database as SQL that can be run in another database. All of it is as it was
+  when the export began, while the project goes on. Only a SQLite database that does not use WAL makes it wait to write while it is read. It is for moving and looking at data: the backups are still what to restore from.
 
 The MySQL database can be deleted on the **Database** tab too, after typing the project's name. A backup with the database in it is made first, kept until it is
 deleted by hand. Deleting the project deletes its database, without a backup.
