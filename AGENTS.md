@@ -3,7 +3,7 @@
 Terrarium is a control panel on an Ubuntu server. It takes a git tag from a project's GitHub repository, builds it on the server, and
 runs it behind nginx with an address, a database and nightly backups. You write the project; a person creates it in Terrarium.
 
-This is the documentation for Terrarium **v0.27.4**.
+This is the documentation for Terrarium **v0.28.0**.
 
 ## Before you start
 
@@ -82,7 +82,8 @@ At `/api/mcp` on Terrarium's own address, with the streamable HTTP transport, wi
 | `search_logs` | What the projects wrote, newest first, by project, level, text and time. |
 | `list_incidents` | What went wrong and when: down, failed deploys, jobs and backups, memory and disk. |
 
-In Claude Code, with made-up values (the token comes from the variable, so the command holds no secret):
+Step by step for a person in [CONNECT-CLAUDE.md](CONNECT-CLAUDE.md). In Claude Code, with made-up values (the token comes from the variable, so the command holds no
+secret):
 
 ```
 claude mcp add --scope user --transport http terrarium https://panel.example.com/api/mcp \
