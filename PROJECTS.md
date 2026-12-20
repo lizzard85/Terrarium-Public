@@ -416,11 +416,18 @@ Before each deploy the running version is stopped while the database is copied, 
 start. For a large database that takes a while, and the log says how long. If the server's disk has too little room for the copy, the deploy
 stops before anything is changed.
 
-On the **Database** tab the MySQL database is shown like a SQLite one: tables, rows, the structure and SQL. Reading is one statement at a
-time, in a read-only transaction. With changes allowed (after a backup), SQL runs in one transaction, except changes to the tables themselves
-(`CREATE`, `ALTER`, `DROP`), which MySQL makes at once.
+The **Database** tab shows the project's databases, SQLite and MySQL, and opens each in the **SQL manager**: a window of its own with the
+tables, their rows and structure, and SQL. What to know when a project's data is worked on there:
 
-The database can be deleted there too, after typing the project's name. A backup with the database in it is made first, kept until it is
+- SQL runs as the project's own user, and reaches nothing but the project's own database.
+- It is the real database, while the project runs, and no backup is made by itself. **Back up now** in the window makes one.
+- Each statement is final at once, unless **Manual** is chosen. Then nothing is final before **Commit**, and a transaction nobody uses for
+  10 minutes is rolled back. `CREATE`, `ALTER` and `DROP` are always final at once in MySQL.
+- **An open transaction can make the project wait.** SQLite lets only one write at a time, so the project needs a busy timeout
+  (`PRAGMA busy_timeout = 5000`; .NET waits 30 seconds by itself).
+- A deploy, a restore and deleting the MySQL database close the window's connections, and what was not committed is rolled back.
+
+The MySQL database can be deleted on the **Database** tab too, after typing the project's name. A backup with the database in it is made first, kept until it is
 deleted by hand. Deleting the project deletes its database, without a backup.
 
 ## Static sites

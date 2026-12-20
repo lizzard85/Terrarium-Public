@@ -132,7 +132,8 @@ computer, with the user name and password from Terrarium. `Ctrl+C` closes the tu
 | Other databases, users, files on the server | No | No |
 
 Views, triggers, procedures and events belong to the user who makes them. They would stop working when you are removed, so the project makes
-them itself, or someone does it on the **Database** tab in Terrarium, where SQL runs as the project's own user.
+them itself, or someone does it in the **SQL manager** in Terrarium, opened from the **Database** tab, where SQL runs as the project's own
+user.
 
 Remember:
 

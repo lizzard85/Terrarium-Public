@@ -314,7 +314,7 @@ if [ -n "$SOURCE_DIR" ]; then
     step "Copying the local source"
     rm_work
     install -d -m 0755 -o terrarium-build -g terrarium-build "$WORK"
-    rsync -a --exclude bin/ --exclude obj/ --exclude node_modules/ --exclude .git/ --exclude .data/ \
+    rsync -a --exclude bin/ --exclude obj/ --exclude node_modules/ --exclude .git/ --exclude .data/ --exclude /tmp/ \
         --exclude 'src/Terrarium.Web/wwwroot/' "$SOURCE_DIR/" "$WORK/"
     chown -R terrarium-build:terrarium-build "$WORK"
     # safe.directory: the folder belongs to another user (e.g. the Windows side in WSL); this is a read-only call.
