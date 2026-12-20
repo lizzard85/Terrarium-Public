@@ -3,7 +3,7 @@
 Terrarium is a control panel on an Ubuntu server. It takes a git tag from a project's GitHub repository, builds it on the server, and
 runs it behind nginx with an address, a database and nightly backups. You write the project; a person creates it in Terrarium.
 
-This is the documentation for Terrarium **v0.25.0**.
+This is the documentation for Terrarium **v0.26.0**.
 
 ## Before you start
 
