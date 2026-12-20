@@ -3,7 +3,7 @@
 Terrarium is a control panel on an Ubuntu server. It takes a git tag from a project's GitHub repository, builds it on the server, and
 runs it behind nginx with an address, a database and nightly backups. You write the project; a person creates it in Terrarium.
 
-This is the documentation for Terrarium **v0.27.3**.
+This is the documentation for Terrarium **v0.27.4**.
 
 ## Before you start
 
@@ -26,7 +26,8 @@ Choose the simplest kind that does the work:
 
 - One repository for each project is easiest. With more in one, each gets its own folder in Terrarium.
 - The database is SQLite. A project that needs MySQL can have a MySQL 8.4 database of its own, which a person creates on its Database tab
-  (see *MySQL* in PROJECTS.md). There is no SQL Server, PostgreSQL or Redis on the server.
+  (see *MySQL* in PROJECTS.md). There is no SQL Server, PostgreSQL or Redis on the server. Data from SQL Server
+  or MySQL can be brought along in a file (see *Moving data from SQL Server or MySQL* there).
 - Make it run on a developer's own machine without Terrarium: use a default, such as `./data`, when `DATA_DIR` is not set.
 - Put this in the project's own `AGENTS.md`, so the next agent finds its way here:
 

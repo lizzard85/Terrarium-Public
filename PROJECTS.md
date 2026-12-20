@@ -251,8 +251,8 @@ Terrarium sets these itself:
 
 **Data**
 
-- SQLite, through `Microsoft.Data.Sqlite` or Entity Framework Core, or a [MySQL database](#mysql) when the job needs one. There is no SQL Server. When moving from SQL
-  Server, look at `GETDATE()`, `TOP`, `ISNULL` and date parts: SQLite has `date('now', 'localtime')`, `LIMIT`, `IFNULL` and
+- SQLite, through `Microsoft.Data.Sqlite` or Entity Framework Core, or a [MySQL database](#mysql) when the job needs one. There is no SQL Server. Tables and rows can be
+  [brought along from one](#moving-data-from-sql-server-or-mysql). In the SQL, look at `GETDATE()`, `TOP`, `ISNULL` and date parts: SQLite has `date('now', 'localtime')`, `LIMIT`, `IFNULL` and
   `strftime('%m-%d', …)`. Store dates as text, `yyyy-MM-dd`.
 - The database does not exist at the first run. Create what is missing at every start (`CREATE TABLE IF NOT EXISTS …`, or
   `Database.Migrate()`).
@@ -399,18 +399,8 @@ minutes. A project that has never been deployed can have one too.
 
 Backups have a dump of the database, `terrarium-mysql.sql` at the top of the archive, made with `mysqldump --single-transaction`. A restore
 empties the database and puts the dump back, as the project's own user, so it cannot reach another project's database. A backup without a
-dump leaves the database as it is. To bring an existing MySQL database along, dump only the database itself (no `CREATE DATABASE` or `USE`)
-and pack it with that name:
-
-```
-mysqldump --single-transaction --routines --triggers --events --no-tablespaces --set-gtid-purged=OFF --hex-blob \
-  --default-character-set=utf8mb4 --result-file=terrarium-mysql.sql mydatabase
-tar -czf data.tar.gz terrarium-mysql.sql
-```
-
-Upload it under **Backups** after the database has been created, and restore it. A restore replaces all the project's data, so pack the
-files of its data folder along when it has some. A `DEFINER` other than the project's own user is refused,
-so leave it out (`sed -i 's/DEFINER=[^ ]* //'`) when it comes from another server.
+dump leaves the database as it is. To bring an existing MySQL
+database along, see [Moving data from SQL Server or MySQL](#moving-data-from-sql-server-or-mysql).
 
 Before each deploy the running version is stopped while the database is copied, so it can be put back exactly if the new version does not
 start. For a large database that takes a while, and the log says how long. If the server's disk has too little room for the copy, the deploy
@@ -431,7 +421,7 @@ tables, their rows and structure, and SQL. What to know when a project's data is
   itself cannot read or change. They are in the copies of Terrarium, not in the project's backups, and are deleted with the project.
 - **An open transaction can make the project wait.** SQLite lets only one write at a time, so the project needs a busy timeout
   (`PRAGMA busy_timeout = 5000`; .NET waits 30 seconds by itself).
-- A deploy, a restore and deleting the MySQL database close the window's connections, and what was not committed is rolled back. An export
+- A deploy, a restore, an import and deleting the MySQL database close the window's connections, and what was not committed is rolled back. An export
   that is being downloaded then fails.
 - **The structure of a table** is changed under **Structure → Edit structure**, and the **+** at Tables makes a new one. The SQL it takes is
   shown all the time, and nothing is done before **Save**. SQLite cannot change everything by itself: then a new table is made, the rows are
@@ -442,6 +432,60 @@ tables, their rows and structure, and SQL. What to know when a project's data is
 
 The MySQL database can be deleted on the **Database** tab too, after typing the project's name. A backup with the database in it is made first, kept until it is
 deleted by hand. Deleting the project deletes its database, without a backup.
+
+## Moving data from SQL Server or MySQL
+
+**Import a database** on the project's **Database** tab brings tables and their rows along in a file. Only tables come from SQL Server:
+views, procedures, functions and triggers are written in its own language, and have to be made again. From MySQL everything in the dump
+comes, except users and rights.
+
+| From | The file | Into |
+|---|---|---|
+| SQL Server | `.bacpac` | SQLite, or the project's [MySQL database](#mysql) |
+| MySQL or MariaDB | A dump: `.sql` or `.sql.gz` | The project's MySQL database |
+
+**1. Make the file.** In SQL Server Management Studio, right-click the database and choose **Tasks → Export Data-tier Application**. A
+backup (`.bak`) cannot be used: only SQL Server can read it. Or with a command:
+
+```
+sqlpackage /Action:Export /SourceConnectionString:"Server=…;Database=shop;…" /TargetFile:shop.bacpac
+mysqldump --single-transaction --routines --triggers --events --no-tablespaces --set-gtid-purged=OFF --hex-blob \
+  --default-character-set=utf8mb4 --result-file=shop.sql shop
+```
+
+**2. Change the program, and deploy it.** It must work with the new database before it gets the data:
+
+- **Entity Framework Core:** change the package to `Microsoft.EntityFrameworkCore.Sqlite` (or one for MySQL that fits the version), and
+  `UseSqlServer` to `UseSqlite`. Delete the `Migrations` folder and make one new migration: those for SQL Server cannot run here. Types
+  written out, such as `HasColumnType("nvarchar(max)")`, `[Column(TypeName = "decimal(18,2)")]` and `HasDefaultValueSql("GETDATE()")`,
+  must go or be changed. A `rowversion` is not counted up by the database any more: use a number or a `Guid` the program changes itself.
+- **SQL of its own:** `Microsoft.Data.SqlClient` becomes `Microsoft.Data.Sqlite` or `MySqlConnector`. Look for `TOP`, `ISNULL`, `GETDATE()`,
+  `SCOPE_IDENTITY()`, `OUTPUT`, `MERGE`, `[names]`, `dbo.`, `+` between texts, and calls of procedures.
+- The connection string comes from the [variables](#variables), not from `appsettings.json`.
+
+**3. Import.** Choose the file, and the database it goes into. Terrarium first shows what would come of it, and changes nothing: each table,
+its rows, what each column becomes, and what is left out. Then say what to do with each table:
+
+- **Add the rows to it** is right when the program has made its tables itself, with migrations or `CREATE TABLE IF NOT EXISTS`. Columns are
+  found by name. This is the usual choice after step 2.
+- **Import** makes the table as it was in the file. Entity Framework's `Migrate()` fails if it later tries to make the same table.
+- **Replace it** deletes the table that is there first.
+- `__EFMigrationsHistory` from SQL Server is left out, as it names the old migrations.
+
+A backup is made first, and the project is stopped meanwhile. Either all of it comes, or the database is put back as it was, and the rows are
+counted at the end. The uploaded file is deleted then, or after two days if it is not used.
+
+**What to look at afterwards** in a database from SQL Server:
+
+| It was | In SQLite | In MySQL |
+|---|---|---|
+| `decimal`, `money` | `TEXT`, as Entity Framework Core keeps it. Every digit is there, but SQL compares and sorts it as text: `CAST(Price AS REAL)` | `DECIMAL` |
+| Dates and times | `TEXT`, such as `2026-01-31 13:45:00` | `DATETIME(6)`, without the seventh decimal |
+| `datetimeoffset` | `TEXT`, with the offset | `DATETIME(6)` in UTC, without the offset |
+| `uniqueidentifier` | `TEXT`, with capital letters | `CHAR(36)` |
+| Text without regard to case | The same, but only for A-Z: `Æ` and `æ` are different | The same |
+| Two schemas with a table of the same name | `sales.Orders` becomes `sales_Orders` | The same. `Orders` and `orders` are two tables in MySQL |
+| Computed columns | Left out | Left out |
 
 ## Static sites
 
