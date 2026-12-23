@@ -59,7 +59,8 @@ While a version is built, `APP_VERSION` and `NODE_ENV` are not set, and `CI` is 
 | `NODE_ENV` | `production` |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true`, so ASP.NET Core sees the visitor's address and `https`, and not nginx. |
 | `HOME`, `PATH` | A folder of the project's own, and where Node.js and .NET are. *Fixed.* |
-| `DOTNET_gcServer`, `DOTNET_NOLOGO`, `DOTNET_CLI_TELEMETRY_OPTOUT`, `NEXT_TELEMETRY_DISABLED`, `npm_config_update_notifier` | Less memory, and no messages or reports from the tools. |
+| `DOTNET_gcServer`, `DOTNET_NOLOGO`, `DOTNET_CLI_TELEMETRY_OPTOUT`, `NEXT_TELEMETRY_DISABLED`, `npm_config_update_notifier` | Less memory, and no messages or reports from the tools. A busy .NET app can answer faster with its own variable `DOTNET_gcServer=1`, for more memory. |
+| `Logging__Console__FormatterName` | `systemd` for .NET: each log message on one line, and warnings and errors marked as such in the log. |
 
 The variables of a MySQL database are secret, like the project's own secret variables: they are never shown, and are hidden in logs.
 
@@ -410,6 +411,8 @@ The **Database** tab shows the project's databases, SQLite and MySQL, and opens 
 tables, their rows and structure, and SQL. What to know when a project's data is worked on there:
 
 - SQL runs as the project's own user, and reaches nothing but the project's own database.
+- **Somebody else can have only this window:** the project's owner shares it under **Settings → Sharing**, as *Only the database*. They can read
+  and change everything in the project's databases, and see nothing else of the project.
 - It is the real database, while the project runs, and no backup is made by itself. **Back up now** in the window makes one.
 - Each statement is final at once, unless **Manual** is chosen. Then nothing is final before **Commit**, and a transaction nobody uses for
   10 minutes is rolled back. `CREATE`, `ALTER` and `DROP` are always final at once in MySQL.

@@ -3,6 +3,9 @@
 You can open a project's MySQL database in MySQL Workbench, DBeaver or another program on your own computer. Someone else can get access
 too, also without a login to Terrarium or to the server.
 
+Is the browser enough? Someone with a user in Terrarium can get the SQL manager for one project instead, with nothing to install: the owner
+shares it under **Settings → Sharing**, as *Only the database*. The two are separate, and each is taken away where it was given.
+
 - [How it works](#how-it-works)
 - [1. Make an SSH key](#1-make-an-ssh-key) (the person who wants access)
 - [2. Give access in Terrarium](#2-give-access-in-terrarium) (whoever manages the project)
