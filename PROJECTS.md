@@ -203,9 +203,9 @@ A static site needs none: its front page is a file.
 
 ## Could: a lock, headers and redirects
 
-Under **Settings → Addresses** on the project. nginx does all of it, before the project is asked, on all its addresses.
+Under **Headers** on the project (its addresses are under **DNS**). nginx does all of it, before the project is asked, on all its addresses.
 
-**Who may visit:** everyone, or only with a name and password, with a token, or with either. Terrarium makes the tokens and
+**Access control:** everyone, or only with a name and password, with a token, or with either. Terrarium makes the tokens and
 shows each one once; clients send it as `Authorization: Bearer <token>`. Each name and token can be taken away alone.
 
 - While the lock is on, the project **does not get the `Authorization` header**, so it never sees a password or a token. It gets
@@ -219,7 +219,7 @@ shows each one once; clients send it as `Authorization: Bearer <token>`. Each na
   port, so they need no open path.
 - "Back in a moment" is shown without the password; it says nothing about the project.
 
-**Headers** are put on every answer, also on errors and redirects, in place of the same header from the project. Headers that
+**Response headers** are put on every answer, also on errors and redirects, in place of the same header from the project. Headers that
 nginx or browsers depend on, such as `Set-Cookie`, `Content-Type` or `Location`, cannot be set; `Content-Security-Policy` can,
 with single quotes (`default-src 'self'`). Values cannot hold double quotes, backslashes, braces or `$`. **Caching** is as the project
 says, never (`Cache-Control: no-store`), or a time for files: images, styles, scripts, fonts and media that are answered
@@ -521,7 +521,7 @@ The **Database** tab shows the project's databases, SQLite and MySQL, and opens 
 tables, their rows and structure, and SQL. What to know when a project's data is worked on there:
 
 - SQL runs as the project's own user, and reaches nothing but the project's own database.
-- **Somebody else can have only this window:** the project's owner shares it under **Settings → Sharing**, as *Only the database*. They can read
+- **Somebody else can have only this window:** the project's owner invites them under **Settings → Users**, as *Only the database*. They can read
   and change everything in the project's databases, and see nothing else of the project.
 - It is the real database, while the project runs, and no backup is made by itself. **Back up now** in the window makes one.
 - Each statement is final at once, unless **Manual** is chosen. Then nothing is final before **Commit**, and a transaction nobody uses for
@@ -621,7 +621,7 @@ counted at the end. The uploaded file is deleted then, or after two days if it i
 ## Should: logs
 
 - **Keep secrets out of addresses.** nginx logs the whole address of every visit. If a client can only take an address with
-  a token in it, turn the log off under **Settings → Addresses** before the project gets an address.
+  a token in it, turn **Request logging** off under **Settings → General** before the project gets an address.
 - `APP_VERSION` is the tag that is running, for showing or logging it.
 
 Write to standard output, one line per event. The lines are on the project's Logs tab and on the Logs page, where they can

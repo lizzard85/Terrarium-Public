@@ -7,6 +7,16 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v0.36.2 (2026-12-27)
+
+- A project's addresses have their own tab, **DNS** (*DNS records*), and their lock, headers and redirects another, **Headers**
+  (*Response headers*, *Access control*, *Redirects*). *Request logging* (was *Log of visits*) is under Settings → General.
+  Old links to Settings → Addresses go to DNS.
+- Settings → Deployment: *New tags* is now *Auto deploy*, and *Folder* is *Installation directory*.
+- Settings → Sharing is now **Settings → Users**. It shows the *Activity log* first, with *Invite user* and *Transfer ownership* beside it, and speaks of
+  invitations: Invite, Accept, Decline and Withdraw.
+- A static site's *Large files* moved from Settings → Deployment to **Files**, beside Disk.
+
 ## v0.36.1 (2026-12-26)
 
 - Add an app: the app's short name no longer has to start with the project's. A long project name is shortened to its first letters in the suggestion (`pwt-site`), and the whole short name can be changed.
