@@ -83,7 +83,7 @@ For everything that runs all the time:
 - **Listen on `127.0.0.1` and the port in `PORT`.** Not for static sites, which Terrarium serves itself. ASP.NET Core
   needs nothing: it gets `ASPNETCORE_URLS`.
 - **Clean up what is not needed.** A project may keep 10 GB in its data folder and `/tmp`, unless another limit is chosen under
-  **Settings → General**; the cache counts too. With more, a message is sent. It goes on running, but is stopped if the server's disk gets almost full.
+  **Settings → General**; the cache counts too. **Files → Disk** shows what it uses, by part. With more, a message is sent. It goes on running, but is stopped if the server's disk gets almost full.
   An upload under **Files** that would take it over its limit, or leave the server's disk almost full, is refused. A deploy is
   stopped when the server's disk gets almost full while it builds; the version that runs goes on running. Backups made
   or uploaded by hand count towards the limit when one is made or uploaded (without a limit, at most 10 are kept); the nightly
@@ -102,7 +102,7 @@ For everything that runs all the time:
 - **Keep what can be downloaded or made again in `CACHE_DIR`,** such as a language model or thumbnails. It is kept between
   versions, but is not in the backups. Create the folder if it is not there.
 - **Everything in the cache must be safe to delete, at any time, also while the program runs.** It is emptied with **Clear cache**
-  under **Settings → General → Disk**, which also empties the home folder (`HOME` is the same folder, where npm and others keep
+  under **Files → Disk**, which also empties the home folder (`HOME` is the same folder, where npm and others keep
   what they download) and the cache some frameworks write while they run. The program goes on running: it must not stop or fail
   when a file it had there is gone, but make it again, or create the folder again. Never keep anything there that cannot be made
   again; that belongs in `DATA_DIR`.

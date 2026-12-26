@@ -7,6 +7,13 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v0.35.0 (2026-12-26)
+
+- **Files → Disk** shows what a project and its apps keep on the disk: databases, other data, cache, temporary files, site
+  files, backups and kept versions, and how much of it counts towards the disk limit. **Clear cache** moved there from Settings.
+- Builds, jobs and backups read and write the disk at idle priority, so a running site goes first. (The weight they had did
+  nothing with the disk schedulers most servers use.)
+
 ## v0.34.0 (2026-12-26)
 
 - Giving a project away asks for your password and a code from the authenticator app, as making a token does.
