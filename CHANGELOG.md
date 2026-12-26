@@ -7,6 +7,11 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v0.35.1 (2026-12-26)
+
+- The copies of the database made before each deploy are kept for the last 3 deploys instead of 10, and **Files → Disk** shows
+  them as their own part, "Copies before deploys". They were counted under Backups before, but not listed there.
+
 ## v0.35.0 (2026-12-26)
 
 - **Files → Disk** shows what a project and its apps keep on the disk: databases, other data, cache, temporary files, site

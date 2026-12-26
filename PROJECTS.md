@@ -511,7 +511,8 @@ database along, see [Moving data from SQL Server or MySQL](#moving-data-from-sql
 
 Before each deploy the running version is stopped while the database is copied, so it can be put back exactly if the new version does not
 start. For a large database that takes a while, and the log says how long. If the server's disk has too little room for the copy, the deploy
-stops before anything is changed.
+stops before anything is changed. The copies of the last 3 deploys are kept (each app keeps its own), and they do not count
+towards the disk limit.
 
 The **Database** tab shows the project's databases, SQLite and MySQL, and opens each in the **SQL manager**: a window of its own with the
 tables, their rows and structure, and SQL. What to know when a project's data is worked on there:
