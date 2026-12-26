@@ -7,6 +7,51 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v0.34.0 (2026-12-26)
+
+- Giving a project away asks for your password and a code from the authenticator app, as making a token does.
+- The SQL manager opens SQLite databases in SQLite's defensive mode: `PRAGMA writable_schema` and `fts3_tokenizer()` with two
+  arguments are refused there. A project's own code is not changed by this.
+- A MySQL export from the SQL manager is read into a file on the server first, as SQLite is. A slow or stopped download no longer
+  keeps the tables locked, so a deploy that changes them does not wait for it.
+- The activity log notes changes made with `WITH … DELETE` and MySQL's `EXPLAIN ANALYZE` in the SQL manager too. Explain
+  shows plans for SELECT, INSERT, UPDATE and DELETE only.
+- Saved SQL can be at most 1 MB a file and 10 MB for a project.
+- A look at an import file, or a download from Files, that is given up stops on the server at once. Before, it could go on
+  for hours.
+- Deleting a database file that was uploaded for import is in the activity log. A new file cannot be uploaded while an
+  import runs.
+- A project, and its build, can no longer listen on MySQL's ports (3306, 33060) or Terrarium's health port (5100), also
+  not while they restart. Before, it could answer in MySQL's place and see the passwords people send through the tunnel.
+- Removing a person's access to MySQL also ends the open tunnels to the server, so theirs does not stay open. Others' programs
+  connect again by themselves. A tunnel key can no longer forward the other way (`ssh -R`), also if the server's own SSH settings
+  would allow it, and tunnels stop working if those settings change so they come before Terrarium's.
+- Access to MySQL from another computer that a guest gave themselves goes when the project is no longer shared with them, or
+  only its database is. The owner's goes when they give the project away. The Database tab shows who added each one; those
+  added before this release show no name and stay.
+- Read tokens: all of a user's tokens together can make 120 requests a minute (it was each token). Wrong passwords no longer
+  stop a user's tokens for 15 minutes; only an admin's lock does. "All projects" for a token is called "All you can see", as it
+  also covers projects shared with you.
+- MCP: text a project wrote can no longer start a line of its own with Unicode line separators, and `since` far back means a
+  year back instead of an error.
+- Server restore: a copy is only opened if it was really locked with the key; one that is not locked, from outside
+  `/var/backups/terrarium`, needs a yes first. The key is no longer shown while it is typed.
+- Backups: only the project's owner can delete them; guests can still make, download and restore them. Backups made or
+  uploaded by hand count towards the project's disk limit (without a limit, at most 10 are kept). A restore that unpacks to
+  more than the server's disk has room for is stopped before anything is changed.
+- Address headers: `Content-Security-Policy` (and `-Report-Only`) can be set, and values can hold single quotes.
+- **Clear cache** under Settings → General → Disk shows what a project keeps in its cache, and empties it. The cache now counts
+  towards the project's disk limit. Everything in `CACHE_DIR` (and `HOME`) must be safe to delete at any time, also while it runs.
+- A deploy is stopped when the server's disk gets almost full while it builds or unpacks the repository.
+- Projects and builds get a `/dev/shm` of their own (at most a quarter of the memory), and no longer share it with other
+  projects. Builds and jobs give way first when the server runs out of memory.
+- A static site built with Node.js: the folder it is served from (and Settings → Folder) must be a folder of the build, not a
+  link; a deploy where it is a link fails.
+- The panel's login cookie can no longer be set by a project on another name under the same domain. Everyone is signed out
+  once after this update.
+- Off-site copies: what is read back from the storage has a size limit.
+- Removing a guest says that users and tokens they made on the addresses stay.
+
 ## v0.33.1 (2026-12-26)
 
 - Add an app makes the short name from the name, as New project does, and says how many characters there is room for.

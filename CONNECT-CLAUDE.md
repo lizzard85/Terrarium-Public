@@ -45,7 +45,8 @@ else in a conversation with Claude. Logs can have personal data in them, such as
 In Terrarium, open **Your account** (your name at the bottom of the menu), find **Read-only tokens** and choose **Make a token**:
 
 1. Give it a name, such as `Claude Code on my laptop`. One for each computer is best: then one can be taken away alone.
-2. Choose which projects it may see, and when it ends.
+2. Choose which projects it may see, and when it ends. "All you can see" is also projects others share with you as a whole project,
+   now and later; choose them one by one if their logs are not yours to send on.
 3. Confirm with your password and a code.
 
 The token is shown **once**, together with the command for the next step.
@@ -95,7 +96,7 @@ When a token has ended, make a new one, remove the old connection, and run the n
 | `already exists` | There is a `terrarium` already. Remove it first, as above |
 | `claude` is not found | Claude Code is not installed, or the terminal was open before it was |
 | It does not see a project | The token is only for other projects. Make one that has it |
-| It stops after many questions | A token can ask 120 times a minute. Wait a minute |
+| It stops after many questions | All of a user's tokens together can ask 120 times a minute. Wait a minute |
 
 Another program that can use MCP connects in the same way: streamable HTTP at `/api/mcp`, with the token as `Authorization: Bearer`.
 There is an ordinary API too, for scripts. Both are described in [AGENTS.md](AGENTS.md#reading-what-goes-on-api-and-mcp).

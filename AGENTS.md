@@ -3,7 +3,7 @@
 Terrarium is a control panel on an Ubuntu server. It takes a git tag from a project's GitHub repository, builds it on the server, and
 runs it behind nginx with an address, a database and nightly backups. You write the project; a person creates it in Terrarium.
 
-This is the documentation for Terrarium **v0.33.1**.
+This is the documentation for Terrarium **v0.34.0**.
 
 ## Before you start
 
@@ -46,7 +46,7 @@ last changed: something Terrarium does by itself now may be done by the project,
 has to change:
 
 - It listens on a fixed port, or on all addresses, and not on `127.0.0.1` and `PORT`.
-- It writes files next to its code: uploads, logs, a cache, the database. They go in `DATA_DIR`, or in `CACHE_DIR` when they can be made again.
+- It writes files next to its code: uploads, logs, a cache, the database. They go in `DATA_DIR`, or in `CACHE_DIR` when they can be made again. The cache can be emptied at any time, also while it runs, so it must cope with files there being gone.
 - It has secrets in a file in the repository. They become variables. A secret that has been pushed must also be replaced.
 - It has no lock file, or the lock file is not committed.
 - Files that have to do with how it was deployed before, such as a Dockerfile, a service file or an nginx file, are not used.
@@ -131,6 +131,6 @@ The same, as JSON under `/api/v1`, with `Authorization: Bearer <token>`. Only `G
 
 - Lists come in pages: `items`, and `next` to pass back as `after` (projects, tags) or `before` (deploys, runs, incidents). `limit` is 20, at most 100.
 - Errors are short: `{"error": {"code": "not_found", "message": "..."}}`. A project the token may not see is the same as one that does not exist.
-- A token can make 120 requests a minute. After 10 wrong tokens from one address, that address waits a minute.
+- A user's tokens together can make 120 requests a minute. After 10 wrong tokens from one address, that address waits a minute.
 - Requests from web pages (with an `Origin` header) are refused: the token is for programs.
 - `v1` stays the same: new fields can be added, none are taken away.

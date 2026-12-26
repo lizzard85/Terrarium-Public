@@ -56,7 +56,7 @@ While a version is built, `APP_VERSION` and `NODE_ENV` are not set, and `CI` is 
 | `ASPNETCORE_URLS` | The address and port, for ASP.NET Core. *Fixed.* |
 | `DATA_DIR` | The folder for everything that must be kept. *Fixed.* |
 | `UPLOAD_DIR` | `uploads` in the data folder. Create it if it is not there. |
-| `CACHE_DIR` | A folder for what can be made again. Not in the backups. Create it if it is not there. |
+| `CACHE_DIR` | A folder for what can be made again. Not in the backups, and can be emptied at any time. Create it if it is not there. |
 | `DATABASE_URL` | The SQLite database, `app.db` in the data folder, as `file:/…/app.db`. |
 | `ConnectionStrings__DefaultConnection`, `ConnectionStrings__Default` | The same database, for .NET: `Data Source=/…/app.db`. |
 | `MYSQL_HOST`, `MYSQL_PORT` | Only with a [MySQL database](#mysql): `127.0.0.1` and `3306`. |
@@ -83,10 +83,14 @@ For everything that runs all the time:
 - **Listen on `127.0.0.1` and the port in `PORT`.** Not for static sites, which Terrarium serves itself. ASP.NET Core
   needs nothing: it gets `ASPNETCORE_URLS`.
 - **Clean up what is not needed.** A project may keep 10 GB in its data folder and `/tmp`, unless another limit is chosen under
-  **Settings → General**. With more, a message is sent. It goes on running, but is stopped if the server's disk gets almost full.
-  An upload under **Files** that would take it over its limit, or leave the server's disk almost full, is refused.
+  **Settings → General**; the cache counts too. With more, a message is sent. It goes on running, but is stopped if the server's disk gets almost full.
+  An upload under **Files** that would take it over its limit, or leave the server's disk almost full, is refused. A deploy is
+  stopped when the server's disk gets almost full while it builds; the version that runs goes on running. Backups made
+  or uploaded by hand count towards the limit when one is made or uploaded (without a limit, at most 10 are kept); the nightly
+  ones do not. Only the owner can delete backups.
 - **Other projects are reached on their public address.** The port is closed to them, so `http://127.0.0.1:<port>` only
-  works from the project itself. Nor can a project listen on another project's port: those are 21000 to 21999.
+  works from the project itself. Nor can a project listen on another project's port: those are 21000 to 21999. Nor on
+  MySQL's (3306, 33060) or Terrarium's own (5100), also not while they restart.
 - **Answer at `/` within 60 seconds of starting,** with anything below 500. A new version that does not is taken back.
   While nothing listens on the port, visitors see "Back in a moment" with the status 503, and the page tries again by itself.
 - **Keep files only in `DATA_DIR`.** Everything else is read-only or replaced by the next version. The SQLite database is
@@ -94,8 +98,14 @@ For everything that runs all the time:
   What is in it can be seen, downloaded and deleted under **Files** on the project. Files for the program to read, such as a list
   to import, can be uploaded there too, and folders made. A file only gets its name when all of it has arrived, so a program
   that looks for it never reads half a file. A database cannot be replaced while the project runs.
+  `/tmp` and `/dev/shm` are the program's own, not shared with other projects; `/dev/shm` holds at most a quarter of the memory.
 - **Keep what can be downloaded or made again in `CACHE_DIR`,** such as a language model or thumbnails. It is kept between
   versions, but is not in the backups. Create the folder if it is not there.
+- **Everything in the cache must be safe to delete, at any time, also while the program runs.** It is emptied with **Clear cache**
+  under **Settings → General → Disk**, which also empties the home folder (`HOME` is the same folder, where npm and others keep
+  what they download) and the cache some frameworks write while they run. The program goes on running: it must not stop or fail
+  when a file it had there is gone, but make it again, or create the folder again. Never keep anything there that cannot be made
+  again; that belongs in `DATA_DIR`.
 - **Commit the lock file** (`package-lock.json`) for Node.js and Next.js.
 - **It must be able to restart at any time.** Updates of the server restart it, sometimes at night, so do not keep anything only in
   memory that cannot be lost.
@@ -208,7 +218,8 @@ shows each one once; clients send it as `Authorization: Bearer <token>`. Each na
 - "Back in a moment" is shown without the password; it says nothing about the project.
 
 **Headers** are put on every answer, also on errors and redirects, in place of the same header from the project. Headers that
-nginx or browsers depend on, such as `Set-Cookie`, `Content-Type` or `Location`, cannot be set. **Caching** is as the project
+nginx or browsers depend on, such as `Set-Cookie`, `Content-Type` or `Location`, cannot be set; `Content-Security-Policy` can,
+with single quotes (`default-src 'self'`). Values cannot hold double quotes, backslashes, braces or `$`. **Caching** is as the project
 says, never (`Cache-Control: no-store`), or a time for files: images, styles, scripts, fonts and media that are answered
 with 200 or 304. Other answers keep the project's own `Cache-Control`.
 
@@ -255,7 +266,7 @@ Terrarium sets these itself:
 |---|---|
 | `ConnectionStrings__DefaultConnection` | The SQLite database, as .NET wants it: `GetConnectionString("DefaultConnection")`. |
 | `DATA_DIR` | The only folder where files can be kept. The database is `app.db` there. |
-| `CACHE_DIR` | A folder for what can be made again. Not in the backups. Create it if it is not there. |
+| `CACHE_DIR` | A folder for what can be made again. Not in the backups, and can be emptied at any time. Create it if it is not there. |
 | `APP_VERSION` | The tag that is running. |
 
 **Data**

@@ -25,7 +25,12 @@ tunnel. You need two things, and both are only yours:
 | An SSH key | The tunnel to MySQL. Nothing else: no commands, no files, no other address | You, on your own computer |
 | A MySQL user and password | This one project's database | Terrarium |
 
-Nobody has to share the server's own login, and one person can be removed without the others noticing.
+Nobody has to share the server's own login, and one person can be removed without the others having to change anything.
+
+The tunnel only leads to MySQL, but to all of MySQL on the server: what stops someone there is the MySQL password. So the project's own
+password (`MYSQL_PASSWORD`, which the project's code and those it is shared with as a whole project can see) works through anyone's tunnel
+too. It is never changed by itself. Keep it as secret as the other variables, and if someone who knows it should no longer get in, make the
+project a new MySQL database or ask whoever runs the server.
 
 ## 1. Make an SSH key
 
@@ -66,6 +71,9 @@ Have you got a key already? Then you can use that one. Use one key for each comp
 3. Write who it is for, such as `Ann's laptop`, and paste the public key.
 4. Choose **Only read**, or **Read and change**. Choose only reading if that is enough: a wrong `DELETE` is quickly made.
 5. Choose **Give access**.
+
+The list shows who added each one. What a guest added goes when the project is no longer shared with them, or only its database is. What
+the owner added goes when they give the project away. Only those with the whole project can give access.
 
 Terrarium shows all the fields for the program, and a password. **The password is only shown this once.** If it is for someone else, send it
 in a safe way, such as a password manager, and not in the same message as the rest.
@@ -148,7 +156,8 @@ Remember:
 ## Remove access
 
 Choose **Remove** beside the person on the **Database** tab. The MySQL user and the key are gone at once, and connections they have open to the
-database are closed. What they made in the database stays.
+database are closed. So are all open tunnels to the server, as which one is theirs cannot be told: the others' programs connect again by
+themselves. What they made in the database stays.
 
 Deleting the database or the project removes everyone's access to it.
 
