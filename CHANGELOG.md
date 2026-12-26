@@ -7,6 +7,10 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v0.35.2 (2026-12-26)
+
+- **Files → Disk** counts again at once after a deploy or a backup, instead of showing what it counted up to 5 minutes before.
+
 ## v0.35.1 (2026-12-26)
 
 - The copies of the database made before each deploy are kept for the last 3 deploys instead of 10, and **Files → Disk** shows
