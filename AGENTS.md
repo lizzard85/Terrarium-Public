@@ -3,14 +3,14 @@
 Terrarium is a control panel on an Ubuntu server. It takes a git tag from a project's GitHub repository, builds it on the server, and
 runs it behind nginx with an address, a database and nightly backups. You write the project; a person creates it in Terrarium.
 
-This is the documentation for Terrarium **v0.29.0**.
+This is the documentation for Terrarium **v0.30.0**.
 
 ## Before you start
 
 1. **Get the newest version of this repository.** The rules change with Terrarium: `git pull` if it is here already, else
    `git clone https://github.com/lizzard85/Terrarium-Public`.
 2. Read [PROJECTS.md](PROJECTS.md). *Must* applies to every project that runs all the time, *Jobs* to a program that does its work and ends,
-   and *Static sites* to a site that is only files.
+   *Services* to a program that runs all the time without visitors, and *Static sites* to a site that is only files.
 3. If something here does not fit the project, say so and ask. Do not work around it: there is no Docker, no shell on the server, and no
    way to change its nginx or systemd files.
 
@@ -23,6 +23,7 @@ Choose the simplest kind that does the work:
 | Pages that are the same for everyone | A static site, with the site in `public/`, or built with `npm run build`. |
 | A site with data, login or an API | ASP.NET Core or Next.js, with SQLite. |
 | Something that has to happen at certain times | A .NET console program, as a job. Not a timer in a site, unless it belongs to that site. |
+| Something that runs all the time without visitors, such as a bot | A .NET service (`dotnet new worker`). Not a site that only exists to keep it running. |
 
 - One repository for each project is easiest. With more in one, each gets its own folder in Terrarium.
 - The database is SQLite. A project that needs MySQL can have a MySQL 8.4 database of its own, which a person creates on its Database tab

@@ -6,6 +6,9 @@ What a project needs, and what it can do to work well. Written for developers an
 A program that does its work and ends, such as a nightly import, is a **job**. It has no port and no address: skip to
 [Jobs](#jobs), which has all its rules in one place.
 
+A program that runs all the time without visitors, such as a Discord bot or a worker that reads a queue, is a **service**. It is
+described in [Services](#services).
+
 ## Kinds of project
 
 Recognised from the files, in the repository itself or in a folder of it that is set on the project:
@@ -15,6 +18,7 @@ Recognised from the files, in the repository itself or in a folder of it that is
 | Next.js | `next` in `package.json` | Prisma migrations are run, with a copy of the database first. |
 | Node.js | a `start` script in `package.json` | Must listen on the port in `PORT`. |
 | ASP.NET Core | one web project (`Microsoft.NET.Sdk.Web`) | Published with its own runtime, so any .NET version the SDK can build works. |
+| .NET service | one project with `<Project Sdk="Microsoft.NET.Sdk.Worker">` and no web project | Runs all the time, without a port or an address. See [Services](#services). |
 | .NET console program | one program (`<OutputType>Exe</OutputType>`) and no web project | Runs as a job: at the times you choose, or by hand. |
 | Static site, built with Node.js | a `build` script but no server | The site is found in `dist`, `build` or `out`. |
 | Static site | `index.html` in the folder, `public`, `site`, `www` or `dist` | Everything there is public, except names that start with a dot. Files too large for git can be uploaded in Terrarium. |
@@ -29,6 +33,7 @@ How they are built and started, in a new folder for every version. The project's
 | Next.js | `npm ci --include=dev`, `npm run build`, then `next start`. Not the `standalone` output. |
 | Node.js | `npm ci --include=dev`, `npm run build` if there is one, then `npm run start`. |
 | ASP.NET Core | `dotnet publish --configuration Release --runtime linux-x64 --self-contained true` |
+| .NET service | The same. |
 | .NET console program | The same. |
 | Static site, built with Node.js | `npm ci --include=dev`, `npm run build`. Without a `404.html`, every unknown address shows the front page, as a single-page app needs. |
 | Static site | Nothing. |
@@ -377,6 +382,55 @@ switch (args.FirstOrDefault())
 - They are kept with each run, for everyone who can see the project. **Secrets belong under Variables**; an argument with the value of a secret
   variable in it is refused.
 - A program that gets arguments it does not know should end with an error, and not do its usual work.
+
+## Services
+
+A .NET program that runs all the time but has no visitors: a Discord bot, or a worker that reads a queue or watches something. It
+has no port and no address, so no web server is needed for it. Everything in [Must](#must) applies, except listening on `PORT` and
+answering at `/`.
+
+**The repository**
+
+- One project with `<Project Sdk="Microsoft.NET.Sdk.Worker">`, as `dotnet new worker` makes it, and a modern `<TargetFramework>`,
+  such as `net10.0`. That SDK is what tells Terrarium it is a service. A console program with `Microsoft.NET.Sdk` is a [job](#jobs).
+- With a web project next to it, the web project is chosen. Set the folder of the service under **Settings → Deployment**, or make a
+  project in Terrarium for each.
+
+**The program**
+
+- **Keep running** until it is asked to stop. Use `Host.CreateApplicationBuilder(args)` and a `BackgroundService`: then the stop
+  signal (`SIGTERM`) ends it in an orderly way. It gets 20 seconds to log out and save, and is then stopped.
+- **A new version is good when it keeps running for 10 seconds.** If it stops or crashes before that, the last version is started
+  again, with the database as it was. Read the variables it needs and connect first, so a wrong token stops it at once, with a
+  clear message in the log.
+- The old version is stopped before the new one starts, so there is never more than one running: a bot does not answer twice.
+- **When it crashes, it is started again** after 5 seconds, also when it ended by itself with exit code 0. After 5 crashes within 2
+  minutes it is left stopped, and counts as down. It also counts as down while it waits to be started again.
+- Nothing asks it whether it is well, so a program that hangs without stopping is not noticed. Let it end with an error when it
+  cannot go on, such as when the connection is gone and does not come back: then it is started again. An exception out of
+  `ExecuteAsync` does that. When `ExecuteAsync` only returns, .NET goes on running without doing anything, and Terrarium cannot see it.
+- A program that does its work and ends is a [job](#jobs), not a service.
+- It can call other services on the internet, also over a connection that stays open, such as Discord's gateway. Give calls a
+  timeout.
+- It gets the same variables as an ASP.NET Core project, without `ASPNETCORE_URLS`: `DATA_DIR`, `CACHE_DIR`, `APP_VERSION`, and the
+  SQLite database in `ConnectionStrings__DefaultConnection`. It may use a [MySQL database](#mysql) too.
+- Memory, disk, logs, backups, **Files**, Start, Stop and Restart are the same as for a site.
+
+```csharp
+var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddHostedService<Bot>();
+builder.Build().Run();
+
+sealed class Bot(IConfiguration config, ILogger<Bot> log) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        var token = config["Discord:Token"] ?? throw new InvalidOperationException("The variable Discord__Token is missing.");
+        // Connect, then wait until Terrarium asks it to stop.
+        await Task.Delay(Timeout.Infinite, stoppingToken);
+    }
+}
+```
 
 ## MySQL
 
