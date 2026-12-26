@@ -81,7 +81,9 @@ For everything that runs all the time:
   up, and what is before them must stay the same: after `v1.2.0` comes `v1.2.1`, and after `deploy-2026-05-01-1` comes
   `deploy-2026-05-01-2`. A tag with letters after the numbers, such as `v2.0.0-beta`, is only deployed by hand.
 - **Listen on `127.0.0.1` and the port in `PORT`.** Not for static sites, which Terrarium serves itself. ASP.NET Core
-  needs nothing: it gets `ASPNETCORE_URLS`.
+  needs nothing: it gets `ASPNETCORE_URLS`. nginx keeps a connection to it open for up to 4 seconds after a request, for
+  the next one: keep a quiet connection open longer than that (ASP.NET Core and Node do by themselves), or send
+  `Connection: close`.
 - **Clean up what is not needed.** A project may keep 10 GB in its data folder and `/tmp`, unless another limit is chosen under
   **Settings → General**; the cache counts too. **Files → Disk** shows what it uses, by part. With more, a message is sent. It goes on running, but is stopped if the server's disk gets almost full.
   An upload under **Files** that would take it over its limit, or leave the server's disk almost full, is refused. A deploy is

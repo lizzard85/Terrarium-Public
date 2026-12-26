@@ -7,6 +7,11 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v0.36.0 (2026-12-26)
+
+- nginx keeps the connections to a project open for the next request, instead of making a new one for each.
+- **Monitoring** shows how much of the time the server and each project wait for the disk, beside CPU and memory.
+
 ## v0.35.2 (2026-12-26)
 
 - **Files → Disk** counts again at once after a deploy or a backup, instead of showing what it counted up to 5 minutes before.
