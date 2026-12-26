@@ -1,0 +1,196 @@
+# Changelog
+
+What changed in each release of Terrarium, newest first. Terrarium shows the part that is new under System → Updates before
+an update, and all of it under System → Changelog.
+
+For agents that write projects: look here for what a project can now use, and for workarounds it no longer needs.
+
+## Next release
+
+## v0.33.0 (2026-12-26)
+
+- A changelog: System → Updates shows what is new before you update, and System → Changelog shows every release.
+
+## v0.32.0 (2026-12-26)
+
+- Each project has a Logs tab: the Logs page, but only for the project and its apps. "Search and follow" on the overview goes there.
+- The project list no longer has a "Needs attention" box. A status by the heading says "All good", "Needs attention" or
+  "Something is wrong", and what needs attention is shown in a bar above the list.
+
+## v0.31.0 (2026-12-26)
+
+- A project can have more apps: a website, a service and a job, each from its own repository, that share the project's data,
+  database, backups, sharing and variables. A new project can hold only data, for apps. See "A project with more apps" in
+  PROJECTS.md.
+- An app gets its project's variables, and its own win.
+- A failed deploy of one app only puts the database back if its structure changed, and then stops the other apps while it does.
+- Backups, restores and imports stop and start all the apps of a project.
+- The read-only API and MCP say which project an app belongs to, and a token for a project also sees its apps.
+
+## v0.30.0 (2026-12-26)
+
+- Services: .NET programs that run all the time without an address, such as a bot. They are known by
+  `Sdk="Microsoft.NET.Sdk.Worker"`.
+- Edit as SQL on a MySQL view puts each clause and column on a line of its own.
+
+## v0.29.0 (2026-12-23)
+
+- Several users. A project can be shared with another user, for the whole project or only its database.
+- .NET projects log one line per message, with its level (`Logging__Console__FormatterName=systemd` is set by Terrarium, so a
+  project no longer needs it as a variable).
+
+## v0.28.0 (2026-12-20)
+
+- SQL manager: selected text can be seen, and a view is changed in one go.
+
+## v0.27.4 (2026-12-20)
+
+- A database can be imported from SQL Server (a `.bacpac` file) or from a MySQL dump.
+
+## v0.27.3 (2026-12-20)
+
+- Small fixes.
+
+## v0.27.2 (2026-12-20)
+
+- SQL manager: queries and snippets can be saved, and parameters such as `@id` are asked for.
+- SQL manager: rows are fetched again after a change in another tab, and MySQL's types are known.
+
+## v0.27.1 (2026-12-20)
+
+- SQL manager: the structure of tables can be changed, and tables can be exported.
+
+## v0.27.0 (2026-12-20)
+
+- The SQL manager: work in a project's databases in a window of its own.
+
+## v0.26.0 (2026-12-20)
+
+- The project list shows what kind each project is, and projects can be sorted into groups.
+
+## v0.25.0 (2026-12-18)
+
+- Jobs can be given arguments, by hand and by their schedule.
+- People can reach a project's MySQL database from their own computer.
+
+## v0.24.0 (2026-12-18)
+
+- External backup: copies outside the server every night, to S3 storage or over SFTP, encrypted.
+- System has a Backup page, with the local and the external backup together.
+- Uploads: drop files anywhere on the page.
+
+## v0.23.0 (2026-12-18)
+
+- MySQL 8.4 for projects that ask for it, each with a database of its own, in backups, restores and moves to another server.
+- A read-only API and MCP, with tokens made under Your account, so an agent can read what goes on.
+- Address settings: who may visit (a lock), headers and redirects.
+- Files can be uploaded and folders made on the Files tab.
+
+## v0.22.0 (2026-12-14)
+
+- Visitors see a page while a project is not running.
+- The documentation for projects and the install script are published with each release.
+
+## v0.21.0 (2026-12-14)
+
+- The files a project keeps can be seen, downloaded and deleted.
+
+## v0.20.0 (2026-12-14)
+
+- Ubuntu's updates can be installed and the server restarted from the System page.
+- Long pages are divided into tabs.
+
+## v0.19.0 (2026-12-14)
+
+- Terrarium backs itself up, and a new server can be made from a copy.
+
+## v0.18.0 (2026-12-14)
+
+- Each project has a disk limit.
+- `terrarium reset-login` on the server, for when a login is lost.
+- Logs can be read on a phone.
+
+## v0.17.0 (2026-12-14)
+
+- The password, the authenticator and the recovery codes can be changed, and logins on other devices ended.
+
+## v0.16.1 (2026-12-14)
+
+- The .NET SDK and Node.js are kept up to date.
+- A failed deploy or restore goes all the way back.
+
+## v0.16.0 (2026-12-14)
+
+- Projects cannot reach the panel or each other's ports, and npm builds are shut in.
+- Notifications to Slack, Telegram and ntfy as well as Discord.
+- Faster builds, and how long each step of a deploy took.
+
+## v0.15.0 (2026-12-13)
+
+- Each project has its own memory limit, and Terrarium says when one runs out of memory.
+- A domain can show a default page.
+
+## v0.14.0 (2026-12-13)
+
+- New tags can be deployed by themselves.
+- A cache folder for what can be made again.
+
+## v0.13.1 (2026-12-13)
+
+- Databases with other names than `app.db` are backed up and restored as databases.
+
+## v0.13.0 (2026-12-13)
+
+- What goes wrong is kept as incidents, and can be told about in Discord.
+
+## v0.12.0 (2026-12-13)
+
+- A project's SQLite databases can be read and changed from the browser, after a backup.
+- Terrarium notices when an address cannot be reached through the internet.
+
+## v0.11.0 (2026-12-13)
+
+- Scheduled jobs: .NET console programs that run at chosen times.
+
+## v0.10.0 (2026-12-13)
+
+- Several variables can be imported at once from the text of a `.env` file.
+
+## v0.9.0 (2026-12-13)
+
+- Visits can be left out of nginx's log, and projects know their version (`APP_VERSION`).
+
+## v0.8.0 (2026-12-13)
+
+- Large files for static sites.
+
+## v0.7.0 (2026-12-13)
+
+- A health address per project.
+
+## v0.6.0 (2026-12-13)
+
+- .NET, Node.js and static projects can be deployed, and jobs cancelled.
+- Monitoring: numbers for the server and the projects, uptime and charts.
+- A Logs page that reads the projects' logs.
+
+## v0.5.0 (2026-12-13)
+
+- The progress of long jobs: steps, a spinner and timers.
+
+## v0.4.0 (2026-12-12)
+
+- Addresses on domains for projects, and a page for domains.
+- Nightly backups and backups by hand, restore, upload and download.
+
+## v0.3.0 (2026-12-12)
+
+- Next.js projects are deployed from a tag, with rollback, variables and logs.
+
+## v0.2.0 (2026-12-12)
+
+- Projects: create one, give Terrarium access to its repository, and delete it.
+
+## v0.1.0 (2026-12-12)
+
+- The first release: install script, setup with two-factor login, and updates from the System page.

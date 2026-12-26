@@ -3,7 +3,7 @@
 Terrarium is a control panel on an Ubuntu server. It takes a git tag from a project's GitHub repository, builds it on the server, and
 runs it behind nginx with an address, a database and nightly backups. You write the project; a person creates it in Terrarium.
 
-This is the documentation for Terrarium **v0.32.0**.
+This is the documentation for Terrarium **v0.33.0**.
 
 ## Before you start
 
@@ -41,7 +41,9 @@ Choose the simplest kind that does the work:
 
 ## A project that exists already
 
-Go through *Must* in PROJECTS.md and fix what does not hold. What most often has to change:
+Go through *Must* in PROJECTS.md and fix what does not hold. Look in [CHANGELOG.md](CHANGELOG.md) too, from the time the project was
+last changed: something Terrarium does by itself now may be done by the project, or set as a variable, for no reason. What most often
+has to change:
 
 - It listens on a fixed port, or on all addresses, and not on `127.0.0.1` and `PORT`.
 - It writes files next to its code: uploads, logs, a cache, the database. They go in `DATA_DIR`, or in `CACHE_DIR` when they can be made again.
