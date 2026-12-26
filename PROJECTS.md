@@ -460,8 +460,9 @@ and variables. They all share what is the project's:
 - the project's variables: every app gets them, and an app's own variable with the same name wins
 
 Make a project with **New project**, with or without code of its own (*Only data, for apps*), and add the apps on its **Overview** with
-**Add an app**. An app's short name is the project's, a dash and its own, such as `shop-bot`, at most 24 characters. Each app gets its
-own deploy key for its repository.
+**Add an app**. An app's short name is suggested from its name and starts like the project's, such as `shop-bot`, or with its first
+letters when the project's is long (`pwt-site` in `project-wrapper-test`). It can be changed to any short name no other project has, at
+most 24 characters. Each app gets its own deploy key for its repository.
 
 **Write the apps for it**
 

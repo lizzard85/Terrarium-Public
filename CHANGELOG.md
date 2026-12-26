@@ -7,6 +7,10 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v0.36.1 (2026-12-26)
+
+- Add an app: the app's short name no longer has to start with the project's. A long project name is shortened to its first letters in the suggestion (`pwt-site`), and the whole short name can be changed.
+
 ## v0.36.0 (2026-12-26)
 
 - nginx keeps the connections to a project open for the next request, instead of making a new one for each.
