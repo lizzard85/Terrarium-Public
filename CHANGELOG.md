@@ -7,6 +7,11 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v0.33.1 (2026-12-26)
+
+- Add an app makes the short name from the name, as New project does, and says how many characters there is room for.
+- The "Only data, for apps" checkbox stands beside its text.
+
 ## v0.33.0 (2026-12-26)
 
 - A changelog: System → Updates shows what is new before you update, and System → Changelog shows every release.
