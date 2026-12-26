@@ -3,7 +3,7 @@
 Terrarium is a control panel on an Ubuntu server. It takes a git tag from a project's GitHub repository, builds it on the server, and
 runs it behind nginx with an address, a database and nightly backups. You write the project; a person creates it in Terrarium.
 
-This is the documentation for Terrarium **v0.30.0**.
+This is the documentation for Terrarium **v0.31.0**.
 
 ## Before you start
 
@@ -26,6 +26,8 @@ Choose the simplest kind that does the work:
 | Something that runs all the time without visitors, such as a bot | A .NET service (`dotnet new worker`). Not a site that only exists to keep it running. |
 
 - One repository for each project is easiest. With more in one, each gets its own folder in Terrarium.
+- Programs that share data, such as a website, a bot and a job, are apps in one project, each from its own repository (see *A project
+  with more apps* in PROJECTS.md). One of them owns the database's migrations.
 - The database is SQLite. A project that needs MySQL can have a MySQL 8.4 database of its own, which a person creates on its Database tab
   (see *MySQL* in PROJECTS.md). There is no SQL Server, PostgreSQL or Redis on the server. Data from SQL Server
   or MySQL can be brought along in a file (see *Moving data from SQL Server or MySQL* there).
@@ -65,7 +67,7 @@ server by itself within a few minutes.
 An agent can see how a deploy went and what went wrong without a login in the browser, with a **read-only token**. The person makes one in
 Terrarium under *Your account*, *Read-only tokens*: a name, which projects it may see, and when it ends. The token is shown once, and starts
 with `terrarium_read_`. With it nothing can be changed, started or deleted, and the values of variables are never shown, only their names. It
-never sees more than the person who made it.
+never sees more than the person who made it. A token for a project also sees the project's apps.
 
 **The token is a secret.** Keep it in a local file or variable outside the repository, such as `TERRARIUM_TOKEN` in the shell or in a
 git-ignored `.env`. Never commit it, put it in a project's variables, or write it in a log.
@@ -76,7 +78,7 @@ At `/api/mcp` on Terrarium's own address, with the streamable HTTP transport, wi
 
 | Tool | What it answers |
 |---|---|
-| `list_projects` | The projects the token can see, their state and how the last deploy went. |
+| `list_projects` | The projects the token can see, their state and how the last deploy went. An app says which project it is in, and a project with no code that it only holds data. |
 | `get_project` | One project: state, version, addresses, last deploys or runs, open incidents, the last day's health, tags, variable names. |
 | `get_deploy` | How a deploy went: the step it failed at, why, and the end of its log. The newest if no id is given. |
 | `get_job_run` | How a job's run went, with its exit code and what it wrote. |

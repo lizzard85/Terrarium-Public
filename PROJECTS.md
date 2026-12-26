@@ -9,6 +9,9 @@ A program that does its work and ends, such as a nightly import, is a **job**. I
 A program that runs all the time without visitors, such as a Discord bot or a worker that reads a queue, is a **service**. It is
 described in [Services](#services).
 
+Programs that work on the same data, such as a website, a bot and a nightly job, are **apps in one project**, each from its own
+repository. See [A project with more apps](#a-project-with-more-apps).
+
 ## Kinds of project
 
 Recognised from the files, in the repository itself or in a folder of it that is set on the project:
@@ -431,6 +434,44 @@ sealed class Bot(IConfiguration config, ILogger<Bot> log) : BackgroundService
     }
 }
 ```
+
+## A project with more apps
+
+A project can have more apps. Each app has its own repository, kind (site, service or job), deploys, log, addresses, memory limit
+and variables. They all share what is the project's:
+
+- the Linux user, so they can read each other's files
+- `DATA_DIR`, and the SQLite database in it: `DATABASE_URL` and `ConnectionStrings__DefaultConnection` point to the same file
+- the [MySQL database](#mysql), with the same variables
+- **Files**, **Backups**, the disk limit, sharing and notifications
+- the project's variables: every app gets them, and an app's own variable with the same name wins
+
+Make a project with **New project**, with or without code of its own (*Only data, for apps*), and add the apps on its **Overview** with
+**Add an app**. An app's short name is the project's, a dash and its own, such as `shop-bot`, at most 24 characters. Each app gets its
+own deploy key for its repository.
+
+**Write the apps for it**
+
+- **One app owns the structure of the database.** Only it has migrations (EF Core, Prisma or others), and it is deployed first when the
+  structure changes. The others read and write rows, and do not mind a column they do not know.
+- **SQLite is used by more programs at once.** Turn on `PRAGMA journal_mode=WAL` once, keep transactions short, and let a program wait a
+  few seconds when the database is busy instead of failing. Microsoft.Data.Sqlite waits by itself, as long as the command timeout; with
+  other libraries set `PRAGMA busy_timeout = 5000`.
+- Keep each app's own files in a folder of its own in `DATA_DIR`, unless sharing them is the point.
+- Apps reach each other on `127.0.0.1` and the other app's port, which is on its Overview and stays the same. Nothing outside the
+  project can reach them there.
+
+**What Terrarium does**
+
+- A deploy of one app does not stop the others. The database is copied first, as always. If the new version does not start, the copy
+  is **only put back when the version changed the structure of the database** (its tables, columns, indexes, views or
+  `user_version`). Then the other apps are stopped while it is put back, and what they wrote during the deploy is lost. When the
+  structure is the same, the database is left as it is, and the copy is kept.
+- A restore and an import of tables stop all the apps, and start again those that ran.
+- The nightly backup is of the project, and has the data of all its apps. A job of the project, such as a backup, and a deploy of one
+  of its apps wait for each other. Two apps can be deployed at the same time.
+- When the server's disk is almost full and the project keeps more than it may, all its apps are stopped.
+- Deleting an app removes its code, deploys and addresses; the data stays. A project is deleted after its apps.
 
 ## MySQL
 
