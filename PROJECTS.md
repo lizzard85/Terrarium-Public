@@ -114,8 +114,8 @@ there is more to check than that the program runs.
 2. Set the path under **Settings → General** on the project. A running project is asked at once, so a typing
    mistake is found there.
 
-Terrarium also asks the main address of every running project through the internet every five minutes, and shows it under
-**Needs attention** when visitors cannot get through, such as when the name or Cloudflare does not work. Nothing has to be
+Terrarium also asks the main address of every running project through the internet every five minutes, and shows it at the
+top of the project list when visitors cannot get through, such as when the name or Cloudflare does not work. Nothing has to be
 set up for it, and every answer from the project itself counts as reached.
 
 What goes wrong is kept under **Incidents**, for each project and for all of them under **Monitoring**. Terrarium can also
@@ -233,7 +233,7 @@ there with **Run now**. The program has no timer, loop or scheduler of its own.
 **The program**
 
 - **Do the work, then end.** Exit code 0 is success. Anything else, or an unhandled exception, is a failed run, and is
-  shown under "Needs attention" until a run goes well. Do not catch an error only to end with 0.
+  shown at the top of the project list until a run goes well. Do not catch an error only to end with 0.
 - **Never wait for input.** There is no keyboard. What can be chosen for a run comes as [arguments](#arguments), and what is always the same as variables.
 - **It must be safe to run once more.** Someone can choose Run now after the planned run. If doing it twice is a problem,
   such as sending the same message again, remember in the database what was done.
@@ -281,7 +281,7 @@ Terrarium sets these itself:
 
 **Log**
 
-Write to standard output. What a run wrote is shown with the run, and can be searched under Logs. Say what was found and
+Write to standard output. What a run wrote is shown with the run, and can be searched on the Logs tab. Say what was found and
 done ("3 rows, 1 message sent"), also when there was nothing to do. A line that starts with `<3>` is shown as an error and
 one with `<4>` as a warning. Do not write secrets, also not a webhook address in an error message.
 
@@ -609,8 +609,9 @@ counted at the end. The uploaded file is deleted then, or after two days if it i
   a token in it, turn the log off under **Settings → Addresses** before the project gets an address.
 - `APP_VERSION` is the tag that is running, for showing or logging it.
 
-Write to standard output, one line per event. The lines are under Logs, where they can be searched. A line that starts
-with `<3>` is shown as an error and one with `<4>` as a warning.
+Write to standard output, one line per event. The lines are on the project's Logs tab and on the Logs page, where they can
+be searched and followed live. For a project with more apps, the tab shows all its apps, or one at a time. A line that
+starts with `<3>` is shown as an error and one with `<4>` as a warning.
 
 ## Could: faster deploys
 
