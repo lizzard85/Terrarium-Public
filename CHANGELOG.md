@@ -7,6 +7,12 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v0.37.0 (2026-12-27)
+
+- **Monitoring** shows what the server and each project read from and write to the disk, beside the time spent waiting for
+  it. A project that was running when the server was updated counts all its writes after its next start or deploy.
+- MCP has a new tool, `get_monitoring`: a project's measurements by the minute or the hour, with its highest minutes, or one
+  line for each project to find which one was busy. The API has the same under `/api/v1/projects/{name}/metrics`.
 ## v0.36.2 (2026-12-27)
 
 - A project's addresses have their own tab, **DNS** (*DNS records*), and their lock, headers and redirects another, **Headers**

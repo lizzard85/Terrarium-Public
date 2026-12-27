@@ -3,7 +3,7 @@
 Terrarium is a control panel on an Ubuntu server. It takes a git tag from a project's GitHub repository, builds it on the server, and
 runs it behind nginx with an address, a database and nightly backups. You write the project; a person creates it in Terrarium.
 
-This is the documentation for Terrarium **v0.36.2**.
+This is the documentation for Terrarium **v0.37.0**.
 
 ## Before you start
 
@@ -85,6 +85,7 @@ At `/api/mcp` on Terrarium's own address, with the streamable HTTP transport, wi
 | `get_deploy` | How a deploy went: the step it failed at, why, and the end of its log. The newest if no id is given. |
 | `get_job_run` | How a job's run went, with its exit code and what it wrote. |
 | `search_logs` | What the projects wrote, newest first, by project, level, text and time. |
+| `get_monitoring` | What a project used, by the minute (up to 3 hours of the last day) or the hour: CPU, memory, answer time, time waiting for the disk, and what it read and wrote, with its highest minutes. Without a project, one line each, to find which one was busy. |
 | `list_incidents` | What went wrong and when: down, failed deploys, jobs and backups, memory and disk. |
 
 Step by step for a person in [CONNECT-CLAUDE.md](CONNECT-CLAUDE.md). In Claude Code, with made-up values (the token comes from the variable, so the command holds no
@@ -123,7 +124,8 @@ The same, as JSON under `/api/v1`, with `Authorization: Bearer <token>`. Only `G
 | `/api/v1/projects/{name}/deploys/{id}` | One deploy, with its steps and the end of its log (`?tail=200`). `latest` is the newest deploy. |
 | `/api/v1/projects/{name}/deploys/{id}/log?from=0` | The whole log, in parts: ask again with `from` set to `next` while `more` is true. |
 | `/api/v1/projects/{name}/runs`, `/runs/{id}` | A job's runs, with the arguments each had, and what one wrote. `latest` is the newest. |
-| `/api/v1/projects/{name}/monitoring` | Health, uptime, answer time and memory over the last day, by hour. |
+| `/api/v1/projects/{name}/monitoring` | Health, uptime, answer time, memory and the disk over the last day, by hour. |
+| `/api/v1/projects/{name}/metrics?since=…&until=…` | Every measurement, by the minute for up to 3 hours of the last day, else by the hour. Times as ISO 8601. |
 | `/api/v1/projects/{name}/tags` | Tags that can be deployed, newest first. |
 | `/api/v1/projects/{name}/variables` | The names of the variables, and which are secret. Never values. |
 | `/api/v1/logs` | Log lines, newest first. `project`, `level` (error, warning, info, all), `text`, `since`, `until`, `limit` (up to 500); `before` with `older` for more. |
