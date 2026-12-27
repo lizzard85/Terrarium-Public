@@ -67,9 +67,9 @@ Have you got a key already? Then you can use that one. Use one key for each comp
 ## 2. Give access in Terrarium
 
 1. Open the project, and then its **Database** tab. If it has no MySQL database yet, choose **Create a MySQL database** first.
-2. Under **Connect from your computer**, choose **Give someone access**.
-3. Write who it is for, such as `Ann's laptop`, and paste the public key.
-4. Choose **Only read**, or **Read and change**. Choose only reading if that is enough: a wrong `DELETE` is quickly made.
+2. Under **SSH tunnel access**, choose **Add access**.
+3. Give it a **Label**, such as `ann-laptop`, and paste the public key.
+4. Choose **Read-only**, or **Read-write (DML and DDL)**. Choose only reading if that is enough: a wrong `DELETE` is quickly made.
 5. Choose **Give access**.
 
 The list shows who added each one. What a guest added goes when the project is no longer shared with them, or only its database is. What

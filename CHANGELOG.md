@@ -7,6 +7,15 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v0.38.2 (2026-12-27)
+
+- System → Server → Ubuntu says which updates are installed already and only wait for a restart, and which are not installed yet:
+  install those first, so one restart is enough.
+- `get_project` says when a project last started, so an agent can see whether a setting that counts from the next start is used.
+- The texts in the UI and in Terrarium's own messages use the usual technical terms, and explain less: *Active sessions*, *Revoke*,
+  *Reboot required*, *Health check path*, *Root directory*, *Memory limit*, *Disk quota*, *Basic auth*, *Bearer token*, *Public paths*,
+  *Schedule*, *Manual*, *Off-site backup*, *Retention*, *I/O wait* and so on. Nothing moved, but some labels have new names.
+- Health incidents say *Health check /health returned 503.* instead of *It answers 503 at /health.*
 ## v0.38.1 (2026-12-27)
 
 - System → Server → MySQL: on a server that had MySQL before, the buffer pool list shows the size MySQL uses now, *As it is

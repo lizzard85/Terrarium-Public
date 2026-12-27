@@ -5,10 +5,10 @@ finds them. It takes five minutes, and it can only read.
 
 - [What you can ask for](#what-you-can-ask-for)
 - [What it can and cannot do](#what-it-can-and-cannot-do)
-- [1. Make a token](#1-make-a-token)
+- [1. Create a token](#1-create-a-token)
 - [2. Connect](#2-connect)
 - [3. Try it](#3-try-it)
-- [Taking it away again](#taking-it-away-again)
+- [Revoking it](#revoking-it)
 - [When it does not work](#when-it-does-not-work)
 
 ## What you can ask for
@@ -43,12 +43,12 @@ The most useful one is the second: Claude Code has your code in front of it, and
 It sees the projects you choose for the token, and never more than you can see yourself. **What it reads is sent to Anthropic**, as everything
 else in a conversation with Claude. Logs can have personal data in them, such as names or IP addresses, so choose only the projects it needs.
 
-## 1. Make a token
+## 1. Create a token
 
-In Terrarium, open **Your account** (your name at the bottom of the menu), find **Read-only tokens** and choose **Make a token**:
+In Terrarium, open **Your account** (your name at the bottom of the menu), find **Read-only tokens** and choose **Create token**:
 
-1. Give it a name, such as `Claude Code on my laptop`. One for each computer is best: then one can be taken away alone.
-2. Choose which projects it may see, and when it ends. "All you can see" is also projects others share with you as a whole project,
+1. Give it a name, such as `Claude Code on my laptop`. One for each computer is best: then one can be revoked alone.
+2. Choose its **Scope** and when it expires. "All projects you have access to" also covers projects others share with you as a whole project,
    now and later; choose them one by one if their logs are not yours to send on.
 3. Confirm with your password and a code.
 
@@ -83,9 +83,9 @@ Tell it in the project's `AGENTS.md` or `CLAUDE.md`, and it looks there by itsel
 This project runs on Terrarium as "bookshop". Use the terrarium MCP tools to see deploys, logs and incidents.
 ```
 
-## Taking it away again
+## Revoking it
 
-- **Take away** beside the token in Terrarium stops it at once, wherever it is used. Do this if it may have been seen by others.
+- **Revoke** beside the token in Terrarium stops it at once, wherever it is used. Do this if it may have been seen by others.
 - `claude mcp remove --scope user terrarium` removes it from Claude Code.
 
 When a token has ended, make a new one, remove the old connection, and run the new command.

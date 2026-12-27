@@ -128,7 +128,7 @@ every answer below 500 counts as well. Give the project its own address for it w
 there is more to check than that the program runs.
 
 1. Add a route such as `GET /health`, and deploy the version that has it.
-2. Set the path under **Settings → General** on the project. A running project is asked at once, so a typing
+2. Set it as **Health check path** under **Settings → General** on the project. A running project is asked at once, so a typing
    mistake is found there.
 
 Terrarium also asks the main address of every running project through the internet every five minutes, and shows it at the
@@ -217,7 +217,7 @@ shows each one once; clients send it as `Authorization: Bearer <token>`. Each na
   `X-Terrarium-Visitor` instead: the name, or `token:` and the label of the token. nginx always sets that header itself, so a
   visitor cannot send one (when the lock is off, it is not there at all).
 - **A project that uses `Authorization` itself,** for its own login or API, cannot use the lock.
-- **Open paths** need no password: `/health` is exactly that path, and `/hooks/` is everything below it. They are matched on the
+- **Public paths** need no password: `/health` is exactly that path, and `/hooks/` is everything below it. They are matched on the
   path as nginx has decoded it. A path sent with encoded dots, slashes or backslashes, or with `.`, `..` or `//` in it, needs the
   password there too. nginx itself answers `/hooks` with a redirect to `/hooks/`.
 - Many requests with a wrong password from one visitor get 429 for a while. Health checks from Terrarium go straight to the
@@ -382,7 +382,7 @@ void Execute(string sql, params (string Name, object Value)[] values)
 ### Arguments
 
 A job can be told something on its command line, for work that is done by hand now and then, such as `import 2026-12-24 --dry-run`. Choose
-**With arguments** beside **Run now** on the project's page. The planned runs can have arguments too, in **When it runs**. The two are
+**With arguments** beside **Run now** on the project's page. The planned runs can have arguments too, in **Schedule**. The two are
 separate: **Run now** alone gives the program none, also when the schedule has some.
 
 ```csharp
@@ -501,8 +501,8 @@ minutes. A project that has never been deployed can have one too.
 - **One database and one user, for this project only.** The user can do anything in its own database, and nothing outside it: no other
   database, no files on the server (`LOAD DATA`, `INTO OUTFILE`), no other users. The database can only be reached from the server itself,
   on `127.0.0.1:3306`.
-- **People can reach it from their own computer** with MySQL Workbench or another program, through an SSH tunnel: **Give someone access** on
-  the Database tab. Step by step in [MYSQL-ACCESS.md](MYSQL-ACCESS.md). A program that runs somewhere else is not what it is for.
+- **People can reach it from their own computer** with MySQL Workbench or another program, through an SSH tunnel: **Add access** under
+  **SSH tunnel access** on the Database tab. Step by step in [MYSQL-ACCESS.md](MYSQL-ACCESS.md). A program that runs somewhere else is not what it is for.
 - **Read the variables** `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_PASSWORD`, or `MYSQL_URL`, or for .NET
   `ConnectionStrings__MySql`: `GetConnectionString("MySql")`. Never write the password anywhere. The project gets them from its next start;
   the Database tab offers to restart it. `DATABASE_URL` and `ConnectionStrings__DefaultConnection` go on being the SQLite database.
