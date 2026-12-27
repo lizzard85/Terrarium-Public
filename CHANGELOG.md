@@ -7,12 +7,36 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v0.38.0 (2026-12-27)
+
+- A project's settings have a new part, **Settings → Performance**: *Memory* and *Disk* moved there from General, and a .NET
+  project can choose its **garbage collection** there: Workstation (less memory, as before) or Server (faster when busy). A
+  project that set the variable `DOTNET_gcServer` itself can delete it and use the choice instead.
+- A lower memory limit is refused only when the program's own memory does not fit; its file cache is given back.
+- **MySQL's buffer pool** fits the server: a new installation gets an eighth of its memory, down to a power of two (128 MB to 4 GB) instead of 128 MB. An
+  existing server keeps 128 MB until an admin chooses under **System → Server → MySQL**, which restarts MySQL at once. The panel
+  shows how full the pool is and how many reads it finds in memory, and `get_project` says the same for a project with MySQL.
+- `get_project` shows a project's MySQL database and its size.
+- **System → Server warns about what slows the projects down**, often put there by the provider: a job that empties the
+  kernel's file cache (`drop_caches`), or one that trims the disk (`fstrim`) more often than once a week. It shows the
+  command that turns it off; Terrarium only reads these files and never changes them.
+- Numbers with decimals in the MCP tools always use a point.
+- A project's memory is shown in two parts, on its Overview and in MCP: the program's own, and its **file cache** (parts of its
+  files kept in memory, which the server gives back first). The memory chart shows the limit too.
+- Monitoring has a **1 hour** range, and every chart can be zoomed: drag across it to look closer, **Reset zoom** to go back. All
+  the charts on the page follow.
+- MCP `get_project` also tells a project's settings, what it keeps on the disk by part, its backups, what its health address said
+  last, a job's schedule and arguments, how often a service was started again after it stopped by itself, and who may visit its
+  addresses and its redirects. The new tool `get_activity` gives the project's activity log, and the API has it under
+  `/api/v1/projects/{name}/activity`.
+
 ## v0.37.0 (2026-12-27)
 
 - **Monitoring** shows what the server and each project read from and write to the disk, beside the time spent waiting for
   it. A project that was running when the server was updated counts all its writes after its next start or deploy.
 - MCP has a new tool, `get_monitoring`: a project's measurements by the minute or the hour, with its highest minutes, or one
   line for each project to find which one was busy. The API has the same under `/api/v1/projects/{name}/metrics`.
+
 ## v0.36.2 (2026-12-27)
 
 - A project's addresses have their own tab, **DNS** (*DNS records*), and their lock, headers and redirects another, **Headers**

@@ -67,7 +67,7 @@ While a version is built, `APP_VERSION` and `NODE_ENV` are not set, and `CI` is 
 | `NODE_ENV` | `production` |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true`, so ASP.NET Core sees the visitor's address and `https`, and not nginx. |
 | `HOME`, `PATH` | A folder of the project's own, and where Node.js and .NET are. *Fixed.* |
-| `DOTNET_gcServer`, `DOTNET_NOLOGO`, `DOTNET_CLI_TELEMETRY_OPTOUT`, `NEXT_TELEMETRY_DISABLED`, `npm_config_update_notifier` | Less memory, and no messages or reports from the tools. A busy .NET app can answer faster with its own variable `DOTNET_gcServer=1`, for more memory. |
+| `DOTNET_gcServer`, `DOTNET_NOLOGO`, `DOTNET_CLI_TELEMETRY_OPTOUT`, `NEXT_TELEMETRY_DISABLED`, `npm_config_update_notifier` | Less memory, and no messages or reports from the tools. A busy .NET app can answer faster with server garbage collection, for more memory: choose it under **Settings → Performance** (a variable `DOTNET_gcServer` of its own wins over the choice). |
 | `Logging__Console__FormatterName` | `systemd` for .NET: each log message on one line, and warnings and errors marked as such in the log. |
 
 The variables of a MySQL database are secret, like the project's own secret variables: they are never shown, and are hidden in logs.
@@ -85,11 +85,16 @@ For everything that runs all the time:
   the next one: keep a quiet connection open longer than that (ASP.NET Core and Node do by themselves), or send
   `Connection: close`.
 - **Clean up what is not needed.** A project may keep 10 GB in its data folder and `/tmp`, unless another limit is chosen under
-  **Settings → General**; the cache counts too. **Files → Disk** shows what it uses, by part. With more, a message is sent. It goes on running, but is stopped if the server's disk gets almost full.
+  **Settings → Performance**; the cache counts too. **Files → Disk** shows what it uses, by part. With more, a message is sent. It goes on running, but is stopped if the server's disk gets almost full.
   An upload under **Files** that would take it over its limit, or leave the server's disk almost full, is refused. A deploy is
   stopped when the server's disk gets almost full while it builds; the version that runs goes on running. Backups made
   or uploaded by hand count towards the limit when one is made or uploaded (without a limit, at most 10 are kept); the nightly
   ones do not. Only the owner can delete backups.
+- **Fit in the memory it may use:** 1 GB, unless another limit is chosen under **Settings → Performance**. The project's Overview
+  shows its memory in two parts: the program's own, and its file cache, the parts of its files the server keeps in memory so
+  they are fast to read again. The cache counts towards the limit, but the server gives it back first, so only the program's
+  own memory can get the project stopped. A program whose own memory keeps growing leaks; a growing cache is healthy, and a
+  database that is read often stays fast when the limit leaves room for it.
 - **Other projects are reached on their public address.** The port is closed to them, so `http://127.0.0.1:<port>` only
   works from the project itself. Nor can a project listen on another project's port: those are 21000 to 21999. Nor on
   MySQL's (3306, 33060) or Terrarium's own (5100), also not while they restart.
@@ -250,7 +255,7 @@ there with **Run now**. The program has no timer, loop or scheduler of its own.
 - **Never wait for input.** There is no keyboard. What can be chosen for a run comes as [arguments](#arguments), and what is always the same as variables.
 - **It must be safe to run once more.** Someone can choose Run now after the planned run. If doing it twice is a problem,
   such as sending the same message again, remember in the database what was done.
-- A run is stopped after 1 hour, or if it uses more memory than it may (1 GB, unless another limit is chosen under **Settings → General**). Two runs of the same job never overlap.
+- A run is stopped after 1 hour, or if it uses more memory than it may (1 GB, unless another limit is chosen under **Settings → Performance**). Two runs of the same job never overlap.
 - If the server was off at the time, the job runs once when the server is on again, so the time can be later than planned.
 - `DateTime.Now` and `DateTime.Today` are in the server's time zone, the same as the times chosen on the page.
 - It can call other services on the internet. Give calls a timeout, and check the answer (`EnsureSuccessStatusCode()`).
@@ -505,6 +510,9 @@ minutes. A project that has never been deployed can have one too.
 - **UTF-8 is `utf8mb4`.** It is what the database uses, and what the connection should use (MySqlConnector and `mysql2` do by themselves).
 - **Use InnoDB tables** (the default). Backups are made while the project runs, in one transaction: other tables can change while they are read.
 - **At most 20 connections at a time.** MySQL is small, for a small server: keep the pool small.
+- **The tables and indexes that are used often are kept in memory**, in MySQL's buffer pool, which every project's database on the server
+  shares. It is an eighth of the server's memory, down to a power of two (128 MB to 4 GB), or what an admin chose under **System → Server → MySQL**, which also shows
+  how many reads it finds in memory. `get_project` says the same. Keep indexes on what is looked up, so a query does not read a whole table.
 - It counts in the project's disk limit, together with the data folder.
 
 Backups have a dump of the database, `terrarium-mysql.sql` at the top of the archive, made with `mysqldump --single-transaction`. A restore

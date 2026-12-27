@@ -3,7 +3,7 @@
 Terrarium is a control panel on an Ubuntu server. It takes a git tag from a project's GitHub repository, builds it on the server, and
 runs it behind nginx with an address, a database and nightly backups. You write the project; a person creates it in Terrarium.
 
-This is the documentation for Terrarium **v0.37.0**.
+This is the documentation for Terrarium **v0.38.0**.
 
 ## Before you start
 
@@ -81,11 +81,12 @@ At `/api/mcp` on Terrarium's own address, with the streamable HTTP transport, wi
 | Tool | What it answers |
 |---|---|
 | `list_projects` | The projects the token can see, their state and how the last deploy went. An app says which project it is in, and a project with no code that it only holds data. |
-| `get_project` | One project: state, version, addresses, last deploys or runs, open incidents, the last day's health, tags, variable names. |
+| `get_project` | One project: state, version, addresses, settings (memory and disk limits, health address, auto deploy, folder), disk use by part, backups, what the health address said last, last deploys, a job's schedule and arguments and its runs, a service's restarts, who may visit and the redirects, open incidents, the last day's health, tags, variable names. |
 | `get_deploy` | How a deploy went: the step it failed at, why, and the end of its log. The newest if no id is given. |
 | `get_job_run` | How a job's run went, with its exit code and what it wrote. |
 | `search_logs` | What the projects wrote, newest first, by project, level, text and time. |
-| `get_monitoring` | What a project used, by the minute (up to 3 hours of the last day) or the hour: CPU, memory, answer time, time waiting for the disk, and what it read and wrote, with its highest minutes. Without a project, one line each, to find which one was busy. |
+| `get_monitoring` | What a project used, by the minute (up to 3 hours of the last day) or the hour: CPU, memory (the program's own and file cache apart), answer time, time waiting for the disk, and what it read and wrote, with its highest minutes. Without a project, one line each, to find which one was busy. |
+| `get_activity` | What people did in a project and when: deploys, settings, variables (names only), backups, files, sharing. Who, what and whether it went well; never values. |
 | `list_incidents` | What went wrong and when: down, failed deploys, jobs and backups, memory and disk. |
 
 Step by step for a person in [CONNECT-CLAUDE.md](CONNECT-CLAUDE.md). In Claude Code, with made-up values (the token comes from the variable, so the command holds no
@@ -128,6 +129,7 @@ The same, as JSON under `/api/v1`, with `Authorization: Bearer <token>`. Only `G
 | `/api/v1/projects/{name}/metrics?since=…&until=…` | Every measurement, by the minute for up to 3 hours of the last day, else by the hour. Times as ISO 8601. |
 | `/api/v1/projects/{name}/tags` | Tags that can be deployed, newest first. |
 | `/api/v1/projects/{name}/variables` | The names of the variables, and which are secret. Never values. |
+| `/api/v1/projects/{name}/activity?limit=…` | What people did in the project, newest first: when, who, the action, and whether it went well. |
 | `/api/v1/logs` | Log lines, newest first. `project`, `level` (error, warning, info, all), `text`, `since`, `until`, `limit` (up to 500); `before` with `older` for more. |
 | `/api/v1/incidents` | What went wrong, newest first. `project`, `open=true`. |
 
