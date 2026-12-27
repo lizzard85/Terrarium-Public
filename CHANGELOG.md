@@ -7,6 +7,13 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v0.38.1 (2026-12-27)
+
+- System → Server → MySQL: on a server that had MySQL before, the buffer pool list shows the size MySQL uses now, *As it is
+  now: 128 MB*, so choosing *Suits the server* can be saved. Before, it looked chosen already and could not be saved.
+- `get_project` and `CONNECT-CLAUDE.md` list everything the MCP tools can read now: settings, disk use, MySQL, backups, health
+  checks, measurements and activity.
+
 ## v0.38.0 (2026-12-27)
 
 - A project's settings have a new part, **Settings → Performance**: *Memory* and *Disk* moved there from General, and a .NET

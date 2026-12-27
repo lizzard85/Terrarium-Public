@@ -137,7 +137,7 @@ set up for it, and every answer from the project itself counts as reached.
 
 What goes wrong is kept under **Incidents**, for each project and for all of them under **Monitoring**. Terrarium can also
 send it to a channel in Discord or Slack, or to a topic on ntfy.sh: choose where, what and when not to
-under **Monitoring → Notifications**, and what is different for a project under its **Settings**.
+under **Monitoring → Notifications**, and what is different for a project under its **Settings → Notifications**.
 
 Rules for the route:
 
@@ -154,7 +154,7 @@ Rules for the route:
 - **It is public** when the project has an address. No secrets, versions or error texts from inside.
 - It does not decide deploys. Those ask `/`, so a problem at another service cannot stop a fix from going out.
 
-Only the status decides whether the project is up. What the route answers is shown on the project's page, under
+Only the status decides whether the project is up. What the route answers is shown on the project's **Overview**, under
 **Monitoring**, when it uses this form:
 
 ```json

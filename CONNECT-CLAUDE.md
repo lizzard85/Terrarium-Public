@@ -21,7 +21,9 @@ Ask in your own words. Some examples:
 | "The deploy failed. Find out why, and fix it." | The step it failed at and the end of the log, and then your code |
 | "Has the import job run tonight, and what did it write?" | The job's runs, with exit codes and output |
 | "Are there errors in the logs since yesterday?" | The logs of all the projects, by level, text and time |
-| "Why was the site slow or down last night?" | Incidents, health, answer times and memory |
+| "Why was the site slow or down last night?" | Incidents, health, answer times, CPU, memory and time waiting for the disk, by the minute |
+| "Is it close to its memory or disk limit?" | Its settings and limits, its memory (the program's own and file cache apart), and its disk use by part |
+| "Who changed something in the project yesterday?" | The project's activity: who did what, and when |
 | "Which version runs on the server, and what is not deployed yet?" | The version that runs and the tags, next to your repository |
 | "Does the project have all the variables it needs?" | The names of the variables, next to what your code reads |
 
@@ -33,7 +35,8 @@ The most useful one is the second: Claude Code has your code in front of it, and
 |---|---|
 | Projects, their state, version and addresses | Deploy, restart, stop or delete anything |
 | Deploys, job runs and what they wrote | Start a job or a backup |
-| Logs and incidents | Change settings or variables |
+| Logs, incidents and measurements | Change settings or variables |
+| Settings, disk use, backups, health checks and activity | See the names, passwords and tokens that may visit an address |
 | The **names** of variables | See the **values** of variables |
 | | Open databases or files, or get a shell on the server |
 
