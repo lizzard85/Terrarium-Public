@@ -7,6 +7,10 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v0.38.3 (2026-12-27)
+
+- Zooming in on a chart more than once no longer adds an extra uptime strip on the project's Overview.
+
 ## v0.38.2 (2026-12-27)
 
 - System → Server → Ubuntu says which updates are installed already and only wait for a restart, and which are not installed yet:
@@ -16,6 +20,7 @@ For agents that write projects: look here for what a project can now use, and fo
   *Reboot required*, *Health check path*, *Root directory*, *Memory limit*, *Disk quota*, *Basic auth*, *Bearer token*, *Public paths*,
   *Schedule*, *Manual*, *Off-site backup*, *Retention*, *I/O wait* and so on. Nothing moved, but some labels have new names.
 - Health incidents say *Health check /health returned 503.* instead of *It answers 503 at /health.*
+
 ## v0.38.1 (2026-12-27)
 
 - System → Server → MySQL: on a server that had MySQL before, the buffer pool list shows the size MySQL uses now, *As it is
