@@ -7,6 +7,48 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.0.0 (2026-12-30)
+
+- An import into `app.db` no longer takes a file of that name that is not a SQLite database for a new one, so a failed import cannot
+  delete it.
+- The SQL manager's open tabs and its history of statements are removed from the browser when you log out, when the login ends,
+  and when someone else logs in there.
+- Access to a MySQL database from another computer goes when the Terrarium user who added it is deleted. If removing it fails, as when
+  the project is busy or MySQL is not answering, Terrarium tries again every ten minutes, also for access that was left behind before.
+- A project's logs, its out-of-memory notice and the admins' activity log leave out what an earlier project with the same short
+  name wrote or did.
+- One person can have at most 10 query tabs open in the SQL manager at once, of the server's 20, so a guest cannot take them all.
+- MCP answers give why a deploy, run or incident failed, and the names of steps, on their own `| ` lines, as all text a project wrote.
+- git fetches and unpacks a project's code without root's powers: it can only write in the project's copy of the repository.
+- Builds of all projects share three quarters of the server's memory together, not each, so two at once cannot take it all.
+- While the panel can be reached on the server's IP address, http:// is sent on to https:// on that address, whatever name was asked for.
+- A folder takes at most 2,000 files that were started but not yet uploaded.
+- An upload to the data folder is checked against the disk limit as the folder is at that moment, not as it was last measured.
+- Changing the address or the key id of an S3 off-site copy asks for the secret access key again.
+- Tokens that have expired no longer count towards the 20 each person may have.
+- A value made secret after a deploy is hidden in that deploy's log too.
+- MySQL takes up to 150 connections instead of 60, so two busy projects cannot use them all. Also on servers where MySQL was
+  installed before.
+- Terrarium refuses stored MySQL settings that were changed by hand, such as in a backup, before anything in them is run.
+- The faintest text in the UI, such as hints and the version in the menu, has more contrast and is easier to read.
+- Known vulnerabilities in the packages a build installed, as NuGet and npm report them, are shown with the deploy on the
+  Deploys tab and in `get_deploy`. High and critical ones in the version that runs are under Needs attention. `npm ci` now audits.
+- After a change of addresses or who may visit, nginx's old workers stop within an hour, also when a connection to them is still open.
+  A request that takes longer than an hour across such a change is cut off.
+- An import refuses a MySQL dump in `big5`, `cp932`, `gbk`, `sjis` or `gb18030`, with the SQL mode `NO_BACKSLASH_ESCAPES` or
+  `ANSI_QUOTES`, or with a mysql command such as `\C` outside a string. A file to import may be at most the project's disk quota.
+- Off-site backups over SFTP only go to public addresses, as S3 does: a server on a private or local address is refused.
+- A person's MySQL password is no longer kept on the server, only MySQL's hash of it. Passwords kept by an earlier version
+  are replaced by their hashes when the agent starts. They still work, also after a restore on another server.
+- Use of a read-only token is in the activity log, with the token's name and address: at once from a new address,
+  otherwise once an hour.
+- A reset of a login, by a reset link or `sudo terrarium reset-login`, also revokes the user's read-only tokens.
+- A version whose code is more than 4 GB unpacked is not deployed, so a repository cannot fill the disk.
+- Builds and the other steps of a deploy can no longer listen on another project's port, as the project itself could not.
+- Projects and builds may only make the system calls an ordinary service makes (`@system-service` and `@sandbox`);
+  others fail with `EPERM`. .NET, Node.js, npm, git and sqlite3 are tried with it. Used from each project's next deploy.
+- A build no longer gets the secret variables, nor the MySQL database's: package install scripts cannot read them. The
+  program still gets all of them when it runs. A build that needed a secret must read it at run time instead.
 ## v0.38.3 (2026-12-27)
 
 - Zooming in on a chart more than once no longer adds an extra uptime strip on the project's Overview.

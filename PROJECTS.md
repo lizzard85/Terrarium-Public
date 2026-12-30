@@ -96,10 +96,13 @@ For everything that runs all the time:
   own memory can get the project stopped. A program whose own memory keeps growing leaks; a growing cache is healthy, and a
   database that is read often stays fast when the limit leaves room for it.
 - **Other projects are reached on their public address.** The port is closed to them, so `http://127.0.0.1:<port>` only
-  works from the project itself. Nor can a project listen on another project's port: those are 21000 to 21999. Nor on
+  works from the project itself. Nor can a project, or its build, listen on another project's port: those are 21000 to 21999. Nor on
   MySQL's (3306, 33060) or Terrarium's own (5100), also not while they restart.
 - **Answer at `/` within 60 seconds of starting,** with anything below 500. A new version that does not is taken back.
-  While nothing listens on the port, visitors see "Back in a moment" with the status 503, and the page tries again by itself.
+  While nothing listens on the port, visitors see "Back in a moment" with the status 503, and the page reloads automatically.
+- **Make only the system calls an ordinary service makes** (systemd's `@system-service`, and `@sandbox`). Others fail with `EPERM`: no
+  mounting, `ptrace`, kernel modules, raw I/O or 32-bit calls. Web servers, workers, child processes, .NET and Node.js work.
+- **Keep the repository's code below 4 GB,** unpacked, at the deployed tag. A larger version is not deployed.
 - **Keep files only in `DATA_DIR`.** Everything else is read-only or replaced by the next version. The SQLite database is
   `DATABASE_URL`, and for .NET `ConnectionStrings__DefaultConnection`. Only this folder is backed up.
   What is in it can be seen, downloaded and deleted under **Files** on the project. Files for the program to read, such as a list
@@ -120,6 +123,15 @@ For everything that runs all the time:
   SDK are installed every night; a new major version is only used when it is chosen there, and then from the project's next
   deploy. A running Node.js project gets a small update when it is restarted, a .NET project when it is deployed again.
 - **Read secrets from environment variables,** set under Variables on the project. Never commit them.
+- **Do not need secrets to build.** The build, also `npm ci` and its install scripts, gets the project's variables except the
+  secret ones (and the MySQL database's). Read secrets when the program runs, not at build time. A value that a build puts
+  into the site, such as `NEXT_PUBLIC_…`, is public anyway: make it a variable that is not secret.
+- **Builds share three quarters of the server's memory.** Every build, of all projects, may together use at most that, so what is
+  already running keeps the rest. A build that needs more stops with out of memory.
+- **Keep the packages free of known vulnerabilities.** What NuGet (warnings NU1901 to NU1904) and `npm ci` say about them is shown
+  with the deploy on the **Deploys** tab, and in `get_deploy`. High and critical ones in the version that runs are under **Needs
+  attention** on the project list. NuGet names each package; npm only counts them, so run `npm audit` to see which. Update the
+  package, or the one that brings it in, and deploy again.
 
 ## Should: a health address
 
@@ -573,6 +585,10 @@ sqlpackage /Action:Export /SourceConnectionString:"Server=…;Database=shop;…"
 mysqldump --single-transaction --routines --triggers --events --no-tablespaces --set-gtid-purged=OFF --hex-blob \
   --default-character-set=utf8mb4 --result-file=shop.sql shop
 ```
+
+A dump in `big5`, `cp932`, `gbk`, `sjis` or `gb18030`, or with the SQL mode `NO_BACKSLASH_ESCAPES` or `ANSI_QUOTES`, is refused: MySQL would
+read where its strings end otherwise than Terrarium does. So is a mysql command such as `\C` outside a string. Dump with utf8mb4, as above.
+The file may be at most the project's disk quota.
 
 **2. Change the program, and deploy it.** It must work with the new database before it gets the data:
 

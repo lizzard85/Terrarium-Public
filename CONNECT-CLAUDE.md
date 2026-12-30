@@ -86,6 +86,8 @@ This project runs on Terrarium as "bookshop". Use the terrarium MCP tools to see
 ## Revoking it
 
 - **Revoke** beside the token in Terrarium stops it at once, wherever it is used. Do this if it may have been seen by others.
+- A reset of the login (a reset link, or `sudo terrarium reset-login`) revokes all the user's tokens: make new ones after it.
+- Use of a token is in the activity log, with its name and address: at once from a new address, otherwise once an hour.
 - `claude mcp remove --scope user terrarium` removes it from Claude Code.
 
 When a token has ended, make a new one, remove the old connection, and run the new command.

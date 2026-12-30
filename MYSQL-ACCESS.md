@@ -72,13 +72,15 @@ Have you got a key already? Then you can use that one. Use one key for each comp
 4. Choose **Read-only**, or **Read-write (DML and DDL)**. Choose only reading if that is enough: a wrong `DELETE` is quickly made.
 5. Choose **Give access**.
 
-The list shows who added each one. What a guest added goes when the project is no longer shared with them, or only its database is. What
-the owner added goes when they give the project away. Only those with the whole project can give access.
+The list shows who added each one. What a guest added goes when the project is no longer shared with them, or only its database is, and
+when their Terrarium user is deleted. What the owner added goes when they give the project away. If the project is busy or MySQL is not
+answering at that moment, Terrarium tries again every ten minutes until it is gone. Only those with the whole project can give access.
 
 Terrarium shows all the fields for the program, and a password. **The password is only shown this once.** If it is for someone else, send it
 in a safe way, such as a password manager, and not in the same message as the rest.
 
-The other fields can be seen again under **How to connect**. A lost password cannot: remove the person, and add them once more.
+The other fields can be seen again under **How to connect**. A lost password cannot: Terrarium keeps only MySQL's hash of it,
+not the password itself. Remove the person, and add them once more.
 
 ## 3. Connect
 
@@ -162,7 +164,9 @@ themselves. What they made in the database stays.
 Deleting the database or the project removes everyone's access to it.
 
 Restoring a backup of the project changes the data, and not who has access. When the whole server is restored on a new one, people keep their
-keys and passwords, but the new server has another address and other fingerprints: send them the new values.
+keys and passwords, but the new server has another address and other fingerprints: send them the new values. Who has access is as it was
+in the backup of the server that is restored: someone removed by hand after that backup was made has access again, and must be removed
+once more. What was added by someone who no longer has the whole project is removed again by itself.
 
 ## When it does not work
 
