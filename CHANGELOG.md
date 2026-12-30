@@ -7,6 +7,15 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.1.0 (2026-12-31)
+
+- Issues: bugs, features and todos for all your projects in one place, and on each project's Issues tab, with type, priority, status, comments
+  and history. *To test* is for what is made and waits for you to try it.
+- An issue list can also be for something that is not a project here, such as a desktop program or an idea. A new project with the same short
+  name takes over the list, and a list can be linked to a project by hand. When a project is deleted its issues stay.
+- Agents can read issues over MCP. A new token with **Manage issues** can also create, change and comment on them. Tokens made before still
+  only read. They are now called access tokens.
+
 ## v1.0.1 (2026-12-30)
 
 - The charts on a project's Overview and on Monitoring are at most two to a row, and no longer move when the pointer is over Memory.

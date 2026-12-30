@@ -1,7 +1,7 @@
 # Connect Claude Code to Terrarium
 
 Claude Code can read from Terrarium by itself how your projects are doing. Then you do not have to copy logs and error messages into it: it
-finds them. It takes five minutes, and it can only read.
+finds them. It takes five minutes. It cannot change anything on the server; if you choose so, it can keep your issues up to date.
 
 - [What you can ask for](#what-you-can-ask-for)
 - [What it can and cannot do](#what-it-can-and-cannot-do)
@@ -25,6 +25,7 @@ Ask in your own words. Some examples:
 | "Is it close to its memory or disk limit?" | Its settings and limits, its memory (the program's own and file cache apart), and its disk use by part |
 | "Who changed something in the project yesterday?" | The project's activity: who did what, and when |
 | "Which version runs on the server, and what is not deployed yet?" | The version that runs and the tags, next to your repository |
+| "Go through all issues for bookshop", or "take the three most important bugs" | The project's issues, and then your code |
 | "Does the project have all the variables it needs?" | The names of the variables, next to what your code reads |
 
 The most useful one is the second: Claude Code has your code in front of it, and now also what went wrong on the server.
@@ -36,6 +37,7 @@ The most useful one is the second: Claude Code has your code in front of it, and
 | Projects, their state, version and addresses | Deploy, restart, stop or delete anything |
 | Deploys, job runs and what they wrote | Start a job or a backup |
 | Logs, incidents and measurements | Change settings or variables |
+| Issues, and change them **if the token may manage issues** | Delete issues |
 | Settings, disk use, backups, health checks and activity | See the names, passwords and tokens that may visit an address |
 | The **names** of variables | See the **values** of variables |
 | | Open databases or files, or get a shell on the server |
@@ -45,12 +47,13 @@ else in a conversation with Claude. Logs can have personal data in them, such as
 
 ## 1. Create a token
 
-In Terrarium, open **Your account** (your name at the bottom of the menu), find **Read-only tokens** and choose **Create token**:
+In Terrarium, open **Your account** (your name at the bottom of the menu), find **Access tokens** and choose **Create token**:
 
 1. Give it a name, such as `Claude Code on my laptop`. One for each computer is best: then one can be revoked alone.
 2. Choose its **Scope** and when it expires. "All projects you have access to" also covers projects others share with you as a whole project,
    now and later; choose them one by one if their logs are not yours to send on.
-3. Confirm with your password and a code.
+3. Tick **Manage issues** if it may create and change issues. Without it, it can only read them.
+4. Confirm with your password and a code.
 
 The token is shown **once**, together with the command for the next step.
 
@@ -75,7 +78,7 @@ claude mcp list
 ```
 
 `terrarium` should be connected. Then start `claude`, and ask: *"Which projects are on Terrarium, and how are they?"* The first time, it asks
-whether it may use the tools. They can only read, so you can allow them for good.
+whether it may use the tools. Those that read can be allowed for good. Those that change issues are only there if the token may.
 
 Tell it in the project's `AGENTS.md` or `CLAUDE.md`, and it looks there by itself:
 
