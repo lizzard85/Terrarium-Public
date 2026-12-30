@@ -7,6 +7,10 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.0.1 (2026-12-30)
+
+- The charts on a project's Overview and on Monitoring are at most two to a row, and no longer move when the pointer is over Memory.
+
 ## v1.0.0 (2026-12-30)
 
 - An import into `app.db` no longer takes a file of that name that is not a SQLite database for a new one, so a failed import cannot
