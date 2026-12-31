@@ -7,6 +7,12 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.3.2 (2026-12-31)
+
+- Long log lines are shown: until now a line over 4 KB, such as an exception with its stack trace on one line, was only shown as "A line too
+  long to show". The first 4,000 characters are shown, also of lines written before this update.
+- MCP shows more of each log line when there are few of them, and `get_project_diagnostics` shows the innermost exception of an error.
+
 ## v1.3.1 (2026-12-31)
 
 - `get_project_diagnostics` shows more of each error, tells about lines that were too long for the log instead of listing them as an error,
