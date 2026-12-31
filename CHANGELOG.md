@@ -7,6 +7,12 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.3.0 (2026-12-31)
+
+- MCP has a new tool, `get_project_diagnostics`: one short answer to begin with when something is wrong with a project. It has what is wrong now,
+  the errors of the last day, which versions to compare, what was changed since the last one that worked, and what the project uses compared
+  with the week before.
+
 ## v1.2.0 (2026-12-31)
 
 - Heartbeat: Terrarium can call a URL outside the server every minute, so a service such as Healthchecks.io alerts you when the whole server

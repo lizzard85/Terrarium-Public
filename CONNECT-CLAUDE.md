@@ -17,6 +17,7 @@ Ask in your own words. Some examples:
 
 | You ask | It looks at |
 |---|---|
+| "Something is wrong with bookshop. Find out what" | What is wrong now, errors, what changed since the last version that worked, and what it uses compared with before |
 | "How did the last deploy of bookshop go?" | The steps, and how long they took |
 | "The deploy failed. Find out why, and fix it." | The step it failed at and the end of the log, and then your code |
 | "Has the import job run tonight, and what did it write?" | The job's runs, with exit codes and output |
