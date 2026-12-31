@@ -7,6 +7,10 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.1.4 (2026-12-31)
+
+- The message about an issue that is due has a link to it. It needs that the panel has an address of its own.
+
 ## v1.1.3 (2026-12-31)
 
 - The search for issues finds them by number while you type it: `T-` shows all, and `T-1` those that begin with it.
