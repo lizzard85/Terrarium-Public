@@ -7,6 +7,11 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.3.1 (2026-12-31)
+
+- `get_project_diagnostics` shows more of each error, tells about lines that were too long for the log instead of listing them as an error,
+  counts a MySQL database once, and says that a job's use is not measured.
+
 ## v1.3.0 (2026-12-31)
 
 - MCP has a new tool, `get_project_diagnostics`: one short answer to begin with when something is wrong with a project. It has what is wrong now,
