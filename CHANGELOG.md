@@ -7,6 +7,10 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.1.3 (2026-12-31)
+
+- The search for issues finds them by number while you type it: `T-` shows all, and `T-1` those that begin with it.
+
 ## v1.1.2 (2026-12-31)
 
 - A message in your notification channel at 08:00 on the day an issue is due, or when your quiet hours end if that is later. It is on for
