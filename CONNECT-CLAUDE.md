@@ -26,6 +26,8 @@ Ask in your own words. Some examples:
 | "Who changed something in the project yesterday?" | The project's activity: who did what, and when |
 | "Which version runs on the server, and what is not deployed yet?" | The version that runs and the tags, next to your repository |
 | "Go through all issues for bookshop", or "take the three most important bugs" | The project's issues, and then your code |
+| "Look at what is due, and do it" | The issues whose due date has come |
+| "I have tested T-12, and it does not work" | The issue, with its comments and the check boxes you ticked |
 | "Does the project have all the variables it needs?" | The names of the variables, next to what your code reads |
 
 The most useful one is the second: Claude Code has your code in front of it, and now also what went wrong on the server.

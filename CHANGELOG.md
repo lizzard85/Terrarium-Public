@@ -7,6 +7,11 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.1.5 (2026-12-31)
+
+- The documentation for agents says all of how issues work: types, priorities and statuses, how to write things to try as check boxes, what to
+  do when a test fails, lists for things that are not projects here, and how to move tasks from a file such as `TODO.md` to issues.
+
 ## v1.1.4 (2026-12-31)
 
 - The message about an issue that is due has a link to it. It needs that the panel has an address of its own.
