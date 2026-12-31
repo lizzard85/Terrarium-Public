@@ -7,6 +7,11 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.1.2 (2026-12-31)
+
+- A message in your notification channel at 08:00 on the day an issue is due, or when your quiet hours end if that is later. It is on for
+  everyone with a channel, and can be turned off under Monitoring → Notifications, or for one project.
+
 ## v1.1.1 (2026-12-31)
 
 - Write `Fixes T-12` in a commit, and the issue shows which version it was released in once that version is deployed. The deploy shows the

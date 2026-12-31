@@ -150,6 +150,7 @@ set up for it, and every answer from the project itself counts as reached.
 What goes wrong is kept under **Incidents**, for each project and for all of them under **Monitoring**. Terrarium can also
 send it to a channel in Discord or Slack, or to a topic on ntfy.sh: choose where, what and when not to
 under **Monitoring → Notifications**, and what is different for a project under its **Settings → Notifications**.
+It also tells at 08:00, in the server's time zone, which issues are due that day.
 
 Rules for the route:
 
