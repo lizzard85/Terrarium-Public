@@ -7,6 +7,14 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.1.1 (2026-12-31)
+
+- Write `Fixes T-12` in a commit, and the issue shows which version it was released in once that version is deployed. The deploy shows the
+  issues it fixed. The issue's status stays as it is.
+- Issues can have a due date, for work that has to wait until something has run for a while. Filter by *Due now*, or ask an agent to look at
+  what is due.
+- Check boxes in an issue's description and comments can be ticked without editing the text. Write them as `- [ ] something`.
+
 ## v1.1.0 (2026-12-31)
 
 - Issues: bugs, features and todos for all your projects in one place, and on each project's Issues tab, with type, priority, status, comments

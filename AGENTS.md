@@ -3,7 +3,7 @@
 Terrarium is a control panel on an Ubuntu server. It takes a git tag from a project's GitHub repository, builds it on the server, and
 runs it behind nginx with an address, a database and nightly backups. You write the project; a person creates it in Terrarium.
 
-This is the documentation for Terrarium **v1.1.0**.
+This is the documentation for Terrarium **v1.1.1**.
 
 ## Before you start
 
@@ -89,10 +89,10 @@ At `/api/mcp` on Terrarium's own address, with the streamable HTTP transport, wi
 | `get_monitoring` | What a project used, by the minute (up to 3 hours of the last day) or the hour: CPU, memory (the program's own and file cache apart), answer time, time waiting for the disk, and what it read and wrote, with its highest minutes. Without a project, one line each, to find which one was busy. |
 | `get_activity` | What people did in a project and when: deploys, settings, variables (names only), backups, files, sharing. Who, what and whether it went well; never values. |
 | `list_incidents` | What went wrong and when: down, failed deploys, jobs and backups, memory and disk. |
-| `list_issues` | Bugs, features and todos, the most important first: by project or issue list, status, type, priority and text. Without a status, those to work on. |
+| `list_issues` | Bugs, features and todos, the most important first: by project or issue list, status, type, priority, due date and text. Without a status, those to work on. `due: now` gives those whose day has come. |
 | `get_issue` | One issue, with its description, comments and what was changed. |
 | `create_issue` | Creates one. This and the next three only with a token that may manage issues. |
-| `update_issue` | Changes status, priority, type, title, description or project, and can add a comment. What is left out stays. |
+| `update_issue` | Changes status, priority, type, title, description, due date or project, and can add a comment. What is left out stays. |
 | `comment_issue` | Adds a comment. |
 | `create_issue_list` | Also needs a token for all projects. A list for something that is not a project on the server, or not yet. |
 
@@ -129,7 +129,12 @@ whole server. An app's issues are its project's.
 1. Find the work with `list_issues`, and read an issue with `get_issue` before you begin. Set it to `in_progress`.
 2. When it is made and a person has to try it, set it to `to_test`, and say in `comment` what to do and what they should see. Else set it to `done`.
 3. An issue that is `to_test` becomes `done` when the person says that it works, and `open` again when it does not.
-4. What you find on the way and do not fix becomes a new issue. Look first whether there is one. Never write secrets in an issue.
+4. Write `Fixes T-12` in the message of the commit that fixes it (also `Closes` or `Resolves`, and more: `Fixes T-12, T-13`). When a version with
+   that commit is deployed, the issue shows *Released in* with the tag, and the deploy shows the issue. The status stays: set it yourself.
+   Only issues of the project itself count, and only commits since the version that ran before; with the first deploy, all of them.
+5. When work has to wait, such as until the site has run for a week, give the issue a `due` date and say in the description what to look at then.
+   Asked what is due, use `list_issues` with `due: now`. Leave an issue whose day has not come, unless the person asks for it.
+6. What you find on the way and do not fix becomes a new issue. Look first whether there is one. Never write secrets in an issue.
 
 Decisions, how the code is built, and what a user of the project reads still belong in the repository.
 
