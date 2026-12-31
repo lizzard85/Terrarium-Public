@@ -7,6 +7,16 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.4.0 (2026-12-31)
+
+- **Terrarium Doctor** under **System → Server** compares the server with what Terrarium expects: projects, Linux users and folders, services and
+  timers, memory limits that are really used, firewall, nginx, certificates, MySQL, last night's backups and what was left behind. It says what was expected, what
+  is there and what to do. It repairs nothing. It runs every night, after an update and with **Run now**.
+- **Server logins** in the same place lists who can log in to the server or become root: users with a shell, others with UID 0, sudo and SSH keys.
+  Approve those you know once. It is looked at every hour, and a new one sends a message. **Do this after the update:** until someone has approved
+  the list, nothing is told.
+- New warnings from both send a message to admins who chose messages about the server. An admin's MCP token for all projects sees Terrarium Doctor's report in `get_monitoring`.
+
 ## v1.3.2 (2026-12-31)
 
 - Long log lines are shown: until now a line over 4 KB, such as an exception with its stack trace on one line, was only shown as "A line too

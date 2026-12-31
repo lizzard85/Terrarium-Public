@@ -33,6 +33,14 @@ Terrarium tells when something on the server goes wrong, but not when the whole 
 Terrarium calls it every minute, and only while its agent on the server answers too. It does not find that visitors are kept out by the
 firewall, nginx or DNS while the server itself can reach the internet: for that, let an uptime service ask `/api/health` on Terrarium's address.
 
+## Check the server
+
+**System → Server → Terrarium Doctor** compares the server with what Terrarium expects, every night and when you press **Run now**. It only reports:
+each finding says what was expected, what is there, and what you can do. What could not be checked is said, and does not count as fine.
+
+**Server logins** in the same place lists the users, sudo rules and SSH keys that give access to the server. Approve those you know after the
+installation. A new one then sends a message within about an hour. Someone who already is root can hide from it, so it is an alarm and not a proof.
+
 ## Projects for Terrarium
 
 - [AGENTS.md](AGENTS.md): where a coding agent starts, for a new project or one that has to be moved.
