@@ -21,6 +21,18 @@ sudo bash install.sh
 The script updates the system, sets up the firewall (SSH, 80 and 443), builds the newest release on the server, and
 ends with an address, a certificate fingerprint and a one-time setup code. `bash install.sh --help` lists the options.
 
+## Notice when the server is down
+
+Terrarium tells when something on the server goes wrong, but not when the whole server is down. Let a service outside do that:
+
+1. Make a check at a service for heartbeats, such as [Healthchecks.io](https://healthchecks.io), with a period of 1 minute and a grace time of
+   5 minutes. An update or a reboot is then normally over before there is an alert.
+2. Choose there where the alert is sent. Not in a program that runs on the same server.
+3. Paste the check's URL under **Monitoring → Notifications → Heartbeat** in Terrarium. Any `https` address that is called with GET works.
+
+Terrarium calls it every minute, and only while its agent on the server answers too. It does not find that visitors are kept out by the
+firewall, nginx or DNS while the server itself can reach the internet: for that, let an uptime service ask `/api/health` on Terrarium's address.
+
 ## Projects for Terrarium
 
 - [AGENTS.md](AGENTS.md): where a coding agent starts, for a new project or one that has to be moved.

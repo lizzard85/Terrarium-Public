@@ -3,7 +3,7 @@
 Terrarium is a control panel on an Ubuntu server. It takes a git tag from a project's GitHub repository, builds it on the server, and
 runs it behind nginx with an address, a database and nightly backups. You write the project; a person creates it in Terrarium.
 
-This is the documentation for Terrarium **v1.1.5**.
+This is the documentation for Terrarium **v1.2.0**.
 
 ## Before you start
 
@@ -86,7 +86,7 @@ At `/api/mcp` on Terrarium's own address, with the streamable HTTP transport, wi
 | `get_deploy` | How a deploy went: the step it failed at, why, known vulnerabilities in the packages it installed, and the end of its log. The newest if no id is given. |
 | `get_job_run` | How a job's run went, with its exit code and what it wrote. |
 | `search_logs` | What the projects wrote, newest first, by project, level, text and time. |
-| `get_monitoring` | What a project used, by the minute (up to 3 hours of the last day) or the hour: CPU, memory (the program's own and file cache apart), answer time, time waiting for the disk, and what it read and wrote, with its highest minutes. Without a project, one line each, to find which one was busy. |
+| `get_monitoring` | What a project used, by the minute (up to 3 hours of the last day) or the hour: CPU, memory (the program's own and file cache apart), answer time, time waiting for the disk, and what it read and wrote, with its highest minutes. Without a project, one line each, to find which one was busy, and for an admin's token for all projects whether the server's heartbeat is sent. |
 | `get_activity` | What people did in a project and when: deploys, settings, variables (names only), backups, files, sharing. Who, what and whether it went well; never values. |
 | `list_incidents` | What went wrong and when: down, failed deploys, jobs and backups, memory and disk. |
 | `list_issues` | Bugs, features and todos, the most important first: by project or issue list, status, type, priority, due date and text. Without a status, those to work on. `due: now` gives those whose day has come. |

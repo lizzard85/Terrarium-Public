@@ -7,6 +7,12 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.2.0 (2026-12-31)
+
+- Heartbeat: Terrarium can call a URL outside the server every minute, so a service such as Healthchecks.io alerts you when the whole server
+  is down. Set it up under Monitoring → Notifications (admins only). MCP's `get_monitoring` without a project says how it goes, for an admin's
+  token for all projects.
+
 ## v1.1.5 (2026-12-31)
 
 - The documentation for agents says all of how issues work: types, priorities and statuses, how to write things to try as check boxes, what to

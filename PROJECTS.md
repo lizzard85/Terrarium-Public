@@ -151,6 +151,7 @@ What goes wrong is kept under **Incidents**, for each project and for all of the
 send it to a channel in Discord or Slack, or to a topic on ntfy.sh: choose where, what and when not to
 under **Monitoring → Notifications**, and what is different for a project under its **Settings → Notifications**.
 It also tells at 08:00, in the server's time zone, which issues are due that day.
+When the whole server is down, Terrarium cannot tell. An admin can set up a **Heartbeat** in the same place, so a service outside does.
 
 Rules for the route:
 
