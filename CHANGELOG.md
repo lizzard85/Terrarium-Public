@@ -7,6 +7,11 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.6.1 (2027-01-01)
+
+- A job with a schedule whose timer is stopped says so on its page and through MCP, and no longer "No schedule".
+- Saving a job's schedule no longer starts the job at once. It waits for its next time.
+
 ## v1.6.0 (2027-01-01)
 
 - Terrarium tells when a job should have run but never started: in a message, on the project list, and through MCP. Until now only a run that failed was noticed.
