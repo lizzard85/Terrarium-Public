@@ -38,6 +38,9 @@ firewall, nginx or DNS while the server itself can reach the internet: for that,
 **System → Server → Terrarium Doctor** compares the server with what Terrarium expects, every night and when you press **Run now**. It only reports:
 each finding says what was expected, what is there, and what you can do. What could not be checked is said, and does not count as fine.
 
+It also looks up Terrarium's own packages and the Node.js versions on the server at [OSV](https://osv.dev), and tells about known vulnerabilities in them.
+The packages of each project are checked every night too, and shown with the project.
+
 **Server logins** in the same place lists the users, sudo rules and SSH keys that give access to the server. Approve those you know after the
 installation. A new one then sends a message within about an hour. Someone who already is root can hide from it, so it is an alarm and not a proof.
 

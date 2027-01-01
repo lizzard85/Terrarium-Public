@@ -7,6 +7,15 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.7.0 (2027-01-01)
+
+- Terrarium checks the packages of every running version for new known vulnerabilities each night, without a deploy. You get a message about new high
+  and critical ones, and they are shown under **Needs attention**, on the **Deploys** tab and through MCP. The message follows the choice for failed deploys.
+- npm packages with known vulnerabilities are shown by name after the first nightly check, and not only counted. For .NET, the runtime that is published with the project is checked too.
+- Terrarium Doctor also checks Terrarium's own packages and the Node.js versions on the server for known vulnerabilities, and tells admins about new high and critical ones.
+- An update of Terrarium no longer fails when a vulnerability has become known in one of its own packages.
+- The names and versions of the packages are sent to osv.dev, and nothing else about the project.
+
 ## v1.6.1 (2027-01-01)
 
 - A job with a schedule whose timer is stopped says so on its page and through MCP, and no longer "No schedule".

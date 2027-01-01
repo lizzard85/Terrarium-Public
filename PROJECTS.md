@@ -130,8 +130,12 @@ For everything that runs all the time:
   already running keeps the rest. A build that needs more stops with out of memory.
 - **Keep the packages free of known vulnerabilities.** What NuGet (warnings NU1901 to NU1904) and `npm ci` say about them is shown
   with the deploy on the **Deploys** tab, and in `get_deploy`. High and critical ones in the version that runs are under **Needs
-  attention** on the project list, and in `get_project_diagnostics`. NuGet names each package; npm only counts them, so run `npm audit` to see which. Update the
-  package, or the one that brings it in, and deploy again.
+  attention** on the project list, and in `get_project_diagnostics`. During the build npm only counts them, so their names
+  come with the first nightly check.
+  The version that runs is checked again every night against [OSV](https://osv.dev), without building or deploying it, and a message is
+  sent about new high and critical ones. Terrarium reads the packages from `package-lock.json`, and for .NET from what was published, .NET's
+  own runtime included. Only the packages' names and versions are sent to OSV. Update the package, or the one that brings it in, and deploy
+  again. For the .NET runtime, it is enough to deploy again when the server has the newest .NET SDK.
 
 ## Should: a health address
 
