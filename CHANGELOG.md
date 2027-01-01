@@ -7,6 +7,13 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.5.1 (2027-01-01)
+
+- All pages that refresh by themselves wait while their tab is hidden, and never ask again before the last answer has come.
+- Terrarium Doctor writes sizes as the rest of Terrarium does: MB and GB of 1000.
+- The browser asks before you close the tab while a backup is being uploaded.
+- A log that is being written no longer jumps to the end when you have scrolled up in it, also for updates of Terrarium and Ubuntu.
+
 ## v1.5.0 (2027-01-01)
 
 - Terrarium Doctor shows projects that should be deployed again to get all of Terrarium's protection as one note, and not one for each.
