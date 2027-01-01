@@ -130,7 +130,7 @@ For everything that runs all the time:
   already running keeps the rest. A build that needs more stops with out of memory.
 - **Keep the packages free of known vulnerabilities.** What NuGet (warnings NU1901 to NU1904) and `npm ci` say about them is shown
   with the deploy on the **Deploys** tab, and in `get_deploy`. High and critical ones in the version that runs are under **Needs
-  attention** on the project list. NuGet names each package; npm only counts them, so run `npm audit` to see which. Update the
+  attention** on the project list, and in `get_project_diagnostics`. NuGet names each package; npm only counts them, so run `npm audit` to see which. Update the
   package, or the one that brings it in, and deploy again.
 
 ## Should: a health address

@@ -7,6 +7,14 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.5.0 (2027-01-01)
+
+- Terrarium Doctor shows projects that should be deployed again to get all of Terrarium's protection as one note, and not one for each.
+- `get_monitoring` tells an admin's token when nobody has approved the server logins yet.
+- `get_project_diagnostics` tells about critical and high known vulnerabilities in the packages of the version that runs, as **Needs attention** does.
+- Choose how dates and numbers are written under **Your account**, **Formats**: 1 Jan 2027, 22:00, 01.01.2027 22:00 or 2027-01-01 22:00, and 1.234,5 or
+  1,234.5. Until now they followed the language of the browser. The clock always has 24 hours, also where you type a time.
+
 ## v1.4.0 (2026-12-31)
 
 - **Terrarium Doctor** under **System → Server** compares the server with what Terrarium expects: projects, Linux users and folders, services and
