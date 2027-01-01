@@ -271,6 +271,7 @@ there with **Run now**. The program has no timer, loop or scheduler of its own.
   such as sending the same message again, remember in the database what was done.
 - A run is stopped after 1 hour, or if it uses more memory than it may (1 GB, unless another limit is chosen under **Settings → Performance**). Two runs of the same job never overlap.
 - If the server was off at the time, the job runs once when the server is on again, so the time can be later than planned.
+- If a planned run has not started after 10 minutes, Terrarium shows it at the top of the project list and sends a message, until the job has run.
 - `DateTime.Now` and `DateTime.Today` are in the server's time zone, the same as the times chosen on the page.
 - It can call other services on the internet. Give calls a timeout, and check the answer (`EnsureSuccessStatusCode()`).
 - It runs on Linux: file names are case-sensitive, paths use `/`, and there is no registry or Windows login.

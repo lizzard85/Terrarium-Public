@@ -7,6 +7,12 @@ For agents that write projects: look here for what a project can now use, and fo
 
 ## Next release
 
+## v1.6.0 (2027-01-01)
+
+- Terrarium tells when a job should have run but never started: in a message, on the project list, and through MCP. Until now only a run that failed was noticed.
+- The menu shows how many things need attention: under Projects what its list says, under Issues those that are due, and under System what is wrong with the server or its backups. Red is an error, yellow a warning.
+- The tabs under System show the same numbers, so you can see where to look.
+
 ## v1.5.1 (2027-01-01)
 
 - All pages that refresh by themselves wait while their tab is hidden, and never ask again before the last answer has come.
